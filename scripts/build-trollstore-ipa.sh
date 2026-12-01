@@ -42,6 +42,8 @@ rm -rf "$BUILD_DIR"
 mkdir -p "$PAYLOAD_DIR"
 
 echo "==> 3/5 build archive (configuration=${CONFIGURATION}, min iOS=${MIN_IOS}, unsigned)"
+BUILD_LOG="$BUILD_DIR/xcodebuild.log"
+set +e
 xcodebuild \
     -workspace "$ROOT_DIR/TLChat.xcworkspace" \
     -scheme "$APP_NAME" \
@@ -54,7 +56,27 @@ xcodebuild \
     CODE_SIGN_IDENTITY= \
     PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
     IPHONEOS_DEPLOYMENT_TARGET="$MIN_IOS" \
-    archive
+    archive 2>&1 | tee "$BUILD_LOG"
+BUILD_STATUS=${PIPESTATUS[0]}
+set -e
+
+if [ "$BUILD_STATUS" -ne 0 ]; then
+    echo ""
+    echo "==> 编译失败，关键 error 行："
+    grep -nE "error:|fatal error:" "$BUILD_LOG" | head -80 || true
+    echo ""
+    echo "==> 错误上下文（前 5 行 / 后 10 行）："
+    grep -nE -B5 -A10 "error:|fatal error:" "$BUILD_LOG" | head -300 || true
+    if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+        {
+            echo "### xcodebuild 编译错误"
+            echo '```text'
+            grep -nE -B5 -A10 "error:|fatal error:" "$BUILD_LOG" | head -300 || true
+            echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+    fi
+    exit "$BUILD_STATUS"
+fi
 
 echo "==> 4/5 打包 IPA"
 cp -R "$ARCHIVE_PATH/Products/Applications/$APP_NAME.app" "$PAYLOAD_DIR/$APP_NAME.app"
