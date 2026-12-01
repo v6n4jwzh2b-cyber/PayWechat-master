@@ -21,14 +21,14 @@
     }
     self.view.backgroundColor = [UIColor whiteColor];
 
-    // 绿色勾 + 支付成功
-    UIImageView *checkView = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"paySuccess"]];
+    // 绿色勾（纯图标，不带文字，避免出现两次“支付成功”）
+    UIImageView *checkView = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"paySuccessCheck"]];
     checkView.contentMode = UIViewContentModeScaleAspectFit;
     [self.view addSubview:checkView];
     [checkView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.centerX.mas_equalTo(self.view);
         make.top.mas_equalTo(100);
-        make.width.and.height.mas_equalTo(44);
+        make.width.and.height.mas_equalTo(60);
     }];
 
     UILabel *successLabel = [[UILabel alloc] init];

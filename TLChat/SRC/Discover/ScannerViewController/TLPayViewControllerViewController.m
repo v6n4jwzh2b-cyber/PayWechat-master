@@ -27,6 +27,8 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = @"向商家付款";
+    // 自绘白色顶栏，状态栏文字改黑色
+    self.statusBarStyle = UIStatusBarStyleDefault;
 
     // 完全用代码重建界面（原 xib 的静态布局不再使用）
     for (UIView *subview in [self.view.subviews copy]) {
@@ -36,6 +38,16 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
     self.amountText = [NSMutableString string];
     [self p_buildUI];
     [self p_updatePayButton];
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    [self.navigationController setNavigationBarHidden:YES animated:NO];
+}
+
+- (void)viewWillDisappear:(BOOL)animated {
+    [super viewWillDisappear:animated];
+    [self.navigationController setNavigationBarHidden:NO animated:NO];
 }
 
 #pragma mark - Colors -
@@ -49,14 +61,80 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
 
 #pragma mark - UI -
 - (void)p_buildUI {
+    // ===== 自绘白色顶栏（返回 + 标题），系统导航栏已隐藏 =====
+    UIView *navBar = [[UIView alloc] init];
+    navBar.backgroundColor = [UIColor whiteColor];
+    [self.view addSubview:navBar];
+    [navBar mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.and.left.and.right.mas_equalTo(self.view);
+        make.height.mas_equalTo(88);
+    }];
+
+    UIButton *backButton = [UIButton buttonWithType:UIButtonTypeCustom];
+    [backButton setTitle:@"‹" forState:UIControlStateNormal];
+    [backButton setTitleColor:[UIColor colorWithRed:0.13 green:0.13 blue:0.13 alpha:1] forState:UIControlStateNormal];
+    backButton.titleLabel.font = [UIFont systemFontOfSize:34 weight:UIFontWeightLight];
+    [backButton addTarget:self action:@selector(p_back) forControlEvents:UIControlEventTouchUpInside];
+    [navBar addSubview:backButton];
+    [backButton mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(8);
+        make.bottom.mas_equalTo(-6);
+        make.width.mas_equalTo(44);
+        make.height.mas_equalTo(44);
+    }];
+
+    UILabel *navTitle = [[UILabel alloc] init];
+    navTitle.text = @"向商家付款";
+    navTitle.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
+    navTitle.textColor = [UIColor colorWithRed:0.13 green:0.13 blue:0.13 alpha:1];
+    navTitle.textAlignment = NSTextAlignmentCenter;
+    [navBar addSubview:navTitle];
+    [navTitle mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.centerX.mas_equalTo(navBar);
+        make.bottom.mas_equalTo(-14);
+    }];
+
+    // 右上角模拟小程序胶囊按钮
+    UIView *capsule = [[UIView alloc] init];
+    capsule.layer.cornerRadius = 15;
+    capsule.layer.borderWidth = 0.5;
+    capsule.layer.borderColor = [UIColor colorWithWhite:0.85 alpha:1].CGColor;
+    capsule.backgroundColor = [UIColor whiteColor];
+    [navBar addSubview:capsule];
+    [capsule mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.right.mas_equalTo(-12);
+        make.bottom.mas_equalTo(-10);
+        make.width.mas_equalTo(78);
+        make.height.mas_equalTo(30);
+    }];
+    UIView *dot1 = [[UIView alloc] init];
+    dot1.backgroundColor = [UIColor colorWithWhite:0.3 alpha:1];
+    dot1.layer.cornerRadius = 2;
+    [capsule addSubview:dot1];
+    [dot1 mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(14);
+        make.centerY.mas_equalTo(capsule);
+        make.width.and.height.mas_equalTo(4);
+    }];
+    UIView *dot2 = [[UIView alloc] init];
+    dot2.backgroundColor = [UIColor colorWithWhite:0.3 alpha:1];
+    dot2.layer.cornerRadius = 2;
+    [capsule addSubview:dot2];
+    [dot2 mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(dot1.mas_right).mas_offset(8);
+        make.centerY.mas_equalTo(capsule);
+        make.width.and.height.mas_equalTo(4);
+    }];
+
     // ===== 顶部：商家头像 + 可编辑名字 =====
     UIView *headerView = [[UIView alloc] init];
     headerView.backgroundColor = [UIColor clearColor];
     [self.view addSubview:headerView];
     self.headerView = headerView;
     [headerView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.top.and.left.and.right.mas_equalTo(self.view);
-        make.height.mas_equalTo(94);
+        make.top.mas_equalTo(navBar.mas_bottom);
+        make.left.and.right.mas_equalTo(self.view);
+        make.height.mas_equalTo(72);
     }];
 
     UIImage *savedAvatar = [self p_savedAvatar];
@@ -71,7 +149,7 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
     self.avatarView = avatarView;
     [avatarView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(24);
-        make.top.mas_equalTo(22);
+        make.top.mas_equalTo(12);
         make.width.and.height.mas_equalTo(46);
     }];
 
@@ -275,7 +353,10 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
     self.payBtn.enabled = active;
     self.payBtn.backgroundColor = active
         ? [self pPayGreen]
-        : [UIColor colorWithRed:0.37254901960784315 green:0.788235294117647 blue:0.5411764705882353 alpha:1];
+        : [UIColor colorWithRed:0.8392156863 green:0.9137254902 blue:0.8705882353 alpha:1];
+    [self.payBtn setTitleColor:active
+        ? [UIColor whiteColor]
+        : [UIColor colorWithWhite:0.60 alpha:1] forState:UIControlStateNormal];
 
     self.paidHintLabel.hidden = !active;
     if (active) {
@@ -315,6 +396,10 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
 }
 
 #pragma mark - Events -
+- (void)p_back {
+    [self.navigationController popViewControllerAnimated:YES];
+}
+
 - (void)p_payeeNameChanged:(UITextField *)textField {
     NSString *name = textField.text ?: @"";
     [[NSUserDefaults standardUserDefaults] setObject:name forKey:kTLPayeeNameKey];
