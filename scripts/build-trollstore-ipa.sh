@@ -48,6 +48,7 @@ xcodebuild \
     -configuration "$CONFIGURATION" \
     -destination 'generic/platform=iOS' \
     -archivePath "$ARCHIVE_PATH" \
+    CLANG_ENABLE_MODULES=NO \
     CODE_SIGNING_ALLOWED=NO \
     CODE_SIGNING_REQUIRED=NO \
     CODE_SIGN_IDENTITY= \
