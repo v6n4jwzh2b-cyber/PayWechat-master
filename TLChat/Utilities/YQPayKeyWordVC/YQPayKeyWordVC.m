@@ -11,6 +11,15 @@
 #import "WCLPassWordView.h"
 
 @interface YQPayKeyWordVC ()<WCLPassWordViewDelegate>
+// 旧 xib 的 outlet，保留声明仅为让 xib 能正常加载（界面已用代码重建）
+@property (weak, nonatomic) IBOutlet UIButton *leftBT;
+@property (weak, nonatomic) IBOutlet UILabel *titleLabel;
+@property (weak, nonatomic) IBOutlet UIView *customView;
+@property (weak, nonatomic) IBOutlet UIView *backGroundView;
+@property (weak, nonatomic) IBOutlet UIView *contentView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *cutomViewHeight;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *contentViewCenterY;
+
 @property (nonatomic, strong) UIView *maskView;
 @property (nonatomic, strong) UIView *panelView;
 @property (nonatomic, strong) WCLPassWordView *passWord;
@@ -20,6 +29,11 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    // 不使用旧 xib 的静态布局，完全用代码重建
+    for (UIView *subview in [self.view.subviews copy]) {
+        [subview removeFromSuperview];
+    }
+    [self.view removeConstraints:self.view.constraints];
     self.view.backgroundColor = [UIColor clearColor];
     [self p_buildUI];
 }
@@ -47,7 +61,7 @@
     self.panelView = panel;
     [panel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.and.right.and.bottom.mas_equalTo(self.view);
-        make.height.mas_equalTo(470);
+        make.height.mas_equalTo(540);
     }];
 
     // 关闭按钮
@@ -235,21 +249,22 @@
 #pragma mark - Show / Dismiss -
 - (void)showInViewController:(UIViewController *)vc money:(CGFloat)money completed:(void (^)(CGFloat money))completed {
     if (vc) {
-        [vc addChildViewController:self];
-        [vc.view addSubview:self.view];
+        // 先设置数据，再加到视图树（viewDidLoad 会用到 money / payeeName）
         self.block = completed;
         self.money = money;
-        [self show];
+        [vc addChildViewController:self];
+        [vc.view addSubview:self.view];
         [self.view mas_makeConstraints:^(MASConstraintMaker *make) {
             make.edges.insets(UIEdgeInsetsZero);
         }];
+        [self show];
     }
 }
 
 - (void)show {
     [self.view layoutIfNeeded];
     CGAffineTransform target = self.panelView.transform;
-    self.panelView.transform = CGAffineTransformMakeTranslation(0, 470);
+    self.panelView.transform = CGAffineTransformMakeTranslation(0, 540);
     [UIView animateWithDuration:0.25 animations:^{
         self.maskView.alpha = 1;
         self.panelView.transform = target;
@@ -259,7 +274,7 @@
 - (IBAction)disMissAction:(id)sender {
     [UIView animateWithDuration:0.2 animations:^{
         self.maskView.alpha = 0;
-        self.panelView.transform = CGAffineTransformMakeTranslation(0, 470);
+        self.panelView.transform = CGAffineTransformMakeTranslation(0, 540);
     } completion:^(BOOL finished) {
         [self.view removeFromSuperview];
         [self removeFromParentViewController];
@@ -270,7 +285,7 @@
 - (void)passWordCompleteInput:(WCLPassWordView *)passWord {
     [UIView animateWithDuration:0.2 animations:^{
         self.maskView.alpha = 0;
-        self.panelView.transform = CGAffineTransformMakeTranslation(0, 470);
+        self.panelView.transform = CGAffineTransformMakeTranslation(0, 540);
     } completion:^(BOOL finished) {
         [self.view removeFromSuperview];
         [self removeFromParentViewController];
