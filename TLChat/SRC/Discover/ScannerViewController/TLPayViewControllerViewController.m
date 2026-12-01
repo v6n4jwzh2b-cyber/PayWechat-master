@@ -177,7 +177,7 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
     [keypadView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.and.right.mas_equalTo(self.view);
         make.bottom.mas_equalTo(self.view.mas_bottom);
-        make.height.mas_equalTo(216);
+        make.height.mas_equalTo(250);
     }];
     [self p_buildKeypad:keypadView];
 
