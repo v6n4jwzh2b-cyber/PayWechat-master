@@ -41,7 +41,7 @@ echo "==> 2/5 清理旧产物"
 rm -rf "$BUILD_DIR"
 mkdir -p "$PAYLOAD_DIR"
 
-echo "==> 3/5 归档编译（$CONFIGURATION，最低 iOS $MIN_IOS，不签名）"
+echo "==> 3/5 build archive (configuration=${CONFIGURATION}, min iOS=${MIN_IOS}, unsigned)"
 xcodebuild \
     -workspace "$ROOT_DIR/TLChat.xcworkspace" \
     -scheme "$APP_NAME" \
