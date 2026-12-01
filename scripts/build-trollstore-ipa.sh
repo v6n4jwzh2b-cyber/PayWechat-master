@@ -56,7 +56,7 @@ xcodebuild \
     CODE_SIGN_IDENTITY= \
     PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
     IPHONEOS_DEPLOYMENT_TARGET="$MIN_IOS" \
-    OTHER_LDFLAGS='$(inherited) -framework AddressBook -framework AddressBookUI' \
+    OTHER_LDFLAGS='$(inherited) -framework AddressBook -framework AddressBookUI -lz' \
     archive 2>&1 | tee "$BUILD_LOG"
 BUILD_STATUS=${PIPESTATUS[0]}
 set -e
