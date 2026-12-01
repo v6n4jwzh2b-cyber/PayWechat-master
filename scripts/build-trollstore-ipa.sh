@@ -56,7 +56,7 @@ xcodebuild \
     CODE_SIGN_IDENTITY= \
     PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
     IPHONEOS_DEPLOYMENT_TARGET="$MIN_IOS" \
-    OTHER_LDFLAGS='$(inherited) -framework AddressBook -framework AddressBookUI -framework CoreData -framework CoreGraphics -framework QuartzCore -framework SystemConfiguration -framework MobileCoreServices -framework Security -lz -lsqlite3' \
+    OTHER_LDFLAGS='$(inherited) -framework AddressBook -framework AddressBookUI -framework CoreData -framework CoreGraphics -framework QuartzCore -framework SystemConfiguration -framework MobileCoreServices -framework Security -framework AudioToolbox -framework AVFoundation -framework MapKit -framework CoreLocation -framework ImageIO -framework MediaPlayer -framework CoreMedia -framework CoreVideo -lz -lsqlite3' \
     archive 2>&1 | tee "$BUILD_LOG"
 BUILD_STATUS=${PIPESTATUS[0]}
 set -e
