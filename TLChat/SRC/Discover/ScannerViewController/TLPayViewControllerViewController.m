@@ -10,6 +10,9 @@
 #import "YQPayKeyWordVC.h"
 #import "TLSuccessViewController.h"
 
+static NSString * const kTLPayeeNameKey = @"TLPayeeName";
+static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
+
 @interface TLPayViewControllerViewController () <UIImagePickerControllerDelegate, UINavigationControllerDelegate, UITextFieldDelegate>
 @property (nonatomic, strong) UIView *headerView;
 @property (nonatomic, strong) UILabel *subtitleLabel;
@@ -58,7 +61,7 @@
     }];
 
     UITextField *payeeField = [[UITextField alloc] init];
-    payeeField.text = @"泰州盈捷餐饮";
+    payeeField.text = [self p_savedPayeeName];
     payeeField.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
     payeeField.textColor = [UIColor colorWithRed:0.13 green:0.13 blue:0.13 alpha:1];
     payeeField.borderStyle = UITextBorderStyleNone;
@@ -74,7 +77,7 @@
     }];
 
     UILabel *subtitleLabel = [[UILabel alloc] init];
-    subtitleLabel.text = @"泰州盈捷餐饮";
+    subtitleLabel.text = [self p_savedPayeeName];
     subtitleLabel.font = [UIFont systemFontOfSize:12];
     subtitleLabel.textColor = [UIColor colorWithRed:0.55 green:0.55 blue:0.55 alpha:1];
     [headerView addSubview:subtitleLabel];
@@ -85,7 +88,8 @@
         make.right.mas_lessThanOrEqualTo(headerView.mas_right).mas_offset(-84);
     }];
 
-    UIImageView *avatarView = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"payee-avatar"]];
+    UIImage *savedAvatar = [self p_savedAvatar];
+    UIImageView *avatarView = [[UIImageView alloc] initWithImage:savedAvatar ?: [UIImage imageNamed:@"payee-avatar"]];
     avatarView.contentMode = UIViewContentModeScaleAspectFill;
     avatarView.layer.cornerRadius = 27;
     avatarView.layer.masksToBounds = YES;
@@ -184,7 +188,10 @@
 
 #pragma mark - Events -
 - (void)p_payeeNameChanged:(UITextField *)textField {
-    self.subtitleLabel.text = textField.text.length > 0 ? textField.text : @"收款人";
+    NSString *name = textField.text ?: @"";
+    self.subtitleLabel.text = name.length > 0 ? name : @"收款人";
+    [[NSUserDefaults standardUserDefaults] setObject:name forKey:kTLPayeeNameKey];
+    [[NSUserDefaults standardUserDefaults] synchronize];
 }
 
 - (BOOL)textFieldShouldReturn:(UITextField *)textField {
@@ -205,12 +212,36 @@
     UIImage *image = info[UIImagePickerControllerEditedImage] ?: info[UIImagePickerControllerOriginalImage];
     if (image) {
         self.avatarView.image = image;
+        [self p_saveAvatar:image];
     }
     [picker dismissViewControllerAnimated:YES completion:nil];
 }
 
 - (void)imagePickerControllerDidCancel:(UIImagePickerController *)picker {
     [picker dismissViewControllerAnimated:YES completion:nil];
+}
+
+#pragma mark - Persistence -
+- (NSString *)p_savedPayeeName {
+    NSString *name = [[NSUserDefaults standardUserDefaults] stringForKey:kTLPayeeNameKey];
+    return name.length > 0 ? name : @"泰州盈捷餐饮";
+}
+
+- (NSString *)p_avatarPath {
+    NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    return [documents stringByAppendingPathComponent:kTLPayeeAvatarFileName];
+}
+
+- (UIImage *)p_savedAvatar {
+    return [UIImage imageWithContentsOfFile:[self p_avatarPath]];
+}
+
+- (void)p_saveAvatar:(UIImage *)image {
+    NSData *data = UIImagePNGRepresentation(image);
+    if (!data) {
+        return;
+    }
+    [data writeToFile:[self p_avatarPath] atomically:YES];
 }
 
 #pragma mark - Pay -
