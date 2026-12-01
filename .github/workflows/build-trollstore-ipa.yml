@@ -20,21 +20,16 @@ jobs:
 
       - name: Select Xcode
         run: |
-          XCODE_PATH=""
-          # Prefer the oldest versioned Xcode that actually has an iOS SDK installed.
-          for app in $(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | grep -v -- '-beta' | sort -V) $(ls -d /Applications/Xcode.app 2>/dev/null); do
-            if [ -n "$app" ] && ls "$app"/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS*.sdk >/dev/null 2>&1; then
-              XCODE_PATH="$app"
-              break
-            fi
-          done
-          if [ -z "$XCODE_PATH" ]; then
-            echo "No Xcode with an installed iOS SDK found in /Applications" >&2
+          # Use the default fully-installed Xcode on the runner image.
+          # Older secondary Xcode installs can be missing platform components,
+          # which makes ibtool fail with "iOS X.Y platform not installed".
+          if [ ! -e /Applications/Xcode.app ]; then
+            echo "/Applications/Xcode.app not found" >&2
             exit 1
           fi
-          sudo xcode-select -s "$XCODE_PATH"
-          echo "Using $XCODE_PATH"
+          sudo xcode-select -s /Applications/Xcode.app
           xcodebuild -version
+          echo "--- installed SDKs ---"
           xcodebuild -showsdks
 
       - name: Install CocoaPods if missing
