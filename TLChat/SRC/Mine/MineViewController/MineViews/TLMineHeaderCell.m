@@ -73,7 +73,7 @@
 {
     _user = user;
     if (user.avatarPath) {
-        [self.avatarImageView setImage:[UIImage imageNamed:user.avatarPath]];
+        [self.avatarImageView setImage:TLImageNamedOrFile(user.avatarPath)];
     }
     else{
         [self.avatarImageView sd_setImageWithURL:TLURL(user.avatarURL) placeholderImage:[UIImage imageNamed:DEFAULT_AVATAR_PATH]];

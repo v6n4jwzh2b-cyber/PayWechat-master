@@ -7,6 +7,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 #import "TLUser.h"
 
 @interface TLUserHelper : NSObject
@@ -20,5 +21,11 @@
 + (TLUserHelper *)sharedHelper;
 
 - (void)loginTestAccount;
+
+/// 保存自己的名字和头像（本地持久化）
+- (void)updateName:(NSString *)name;
+- (void)updateAvatar:(UIImage *)avatar;
+/// 把虚拟数据里的名字/头像同步到当前用户
+- (void)applyVirtualProfile;
 
 @end

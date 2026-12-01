@@ -35,7 +35,7 @@
     _item = item;
     [self.titleLabel setText:item.title];
     if (item.rightImagePath) {
-        [self.avatarImageView setImage: [UIImage imageNamed:item.rightImagePath]];
+        [self.avatarImageView setImage: TLImageNamedOrFile(item.rightImagePath)];
     }
     else if (item.rightImageURL){
         [self.avatarImageView sd_setImageWithURL:TLURL(item.rightImageURL) placeholderImage:[UIImage imageNamed:DEFAULT_AVATAR_PATH]];

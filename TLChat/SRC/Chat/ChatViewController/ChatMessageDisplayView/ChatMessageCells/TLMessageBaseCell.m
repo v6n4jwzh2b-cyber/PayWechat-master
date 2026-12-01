@@ -52,8 +52,13 @@
     [self.timeLabel setText:[NSString stringWithFormat:@"  %@  ", message.date.chatTimeInfo]];
     [self.usernameLabel setText:[message.fromUser chat_username]];
     if ([message.fromUser chat_avatarPath].length > 0) {
-        NSString *path = [NSFileManager pathUserAvatar:[message.fromUser chat_avatarPath]];
-        [self.avatarButton setImage:[UIImage imageNamed:path] forState:UIControlStateNormal];
+        NSString *avatar = [message.fromUser chat_avatarPath];
+        UIImage *avatarImage = [avatar hasPrefix:@"/"] ? [UIImage imageWithContentsOfFile:avatar] : nil;
+        if (!avatarImage) {
+            NSString *path = [NSFileManager pathUserAvatar:avatar];
+            avatarImage = TLImageNamedOrFile(path);
+        }
+        [self.avatarButton setImage:avatarImage forState:UIControlStateNormal];
     }
     else {
         [self.avatarButton sd_setImageWithURL:TLURL([message.fromUser chat_avatarURL]) forState:UIControlStateNormal];

@@ -55,8 +55,13 @@
     _conversation = conversation;
     
     if (conversation.avatarPath.length > 0) {
-        NSString *path = [NSFileManager pathUserAvatar:conversation.avatarPath];
-        [self.avatarImageView setImage:[UIImage imageNamed:path]];
+        if ([conversation.avatarPath hasPrefix:@"/"]) {
+            [self.avatarImageView setImage:[UIImage imageWithContentsOfFile:conversation.avatarPath]];
+        }
+        else {
+            NSString *path = [NSFileManager pathUserAvatar:conversation.avatarPath];
+            [self.avatarImageView setImage:TLImageNamedOrFile(path)];
+        }
     }
     else if (conversation.avatarURL.length > 0){
         [self.avatarImageView sd_setImageWithURL:TLURL(conversation.avatarURL) placeholderImage:[UIImage imageNamed:DEFAULT_AVATAR_PATH]];

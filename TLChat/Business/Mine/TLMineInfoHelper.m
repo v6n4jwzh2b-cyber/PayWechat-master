@@ -27,7 +27,12 @@
 - (NSMutableArray *)mineInfoDataByUserInfo:(TLUser *)userInfo
 {
     TLSettingItem *avatar = TLCreateSettingItem(@"头像");
-    avatar.rightImageURL = userInfo.avatarURL;
+    if (userInfo.avatarPath.length > 0) {
+        avatar.rightImagePath = userInfo.avatarPath;
+    }
+    else {
+        avatar.rightImageURL = userInfo.avatarURL;
+    }
     TLSettingItem *nikename = TLCreateSettingItem(@"名字");
     nikename.subTitle = userInfo.nikeName.length > 0 ? userInfo.nikeName : @"未设置";
     TLSettingItem *username = TLCreateSettingItem(@"微信号");

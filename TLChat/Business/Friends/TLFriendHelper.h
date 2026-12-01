@@ -7,8 +7,39 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 #import "TLUserGroup.h"
 #import "TLGroup.h"
+
+/**
+ *  虚拟人物数据管理：所有数据保存在 Documents/VirtualData 下
+ *  data.json 结构：{ me: {name, avatar}, friends: [ {id, name, avatar, chat: [{from, text}]} ] }
+ *  avatar 存文件名，图片放在 Avatar 子目录
+ */
+@interface TLVirtualManager : NSObject
+
++ (NSString *)dataPath;
++ (NSString *)avatarDir;
++ (NSMutableDictionary *)readData;
++ (void)writeData:(NSDictionary *)data;
+
++ (NSString *)meName;
+/// 读取原始存储的名字（可能为空），不会 fallback 到当前用户，避免递归
++ (NSString *)rawMeName;
++ (NSString *)meAvatarFileName;
++ (NSString *)meAvatarPath;
++ (void)setMeName:(NSString *)name;
++ (void)setMeAvatarFileName:(NSString *)fileName;
++ (NSString *)saveAvatarImage:(UIImage *)image withKey:(NSString *)key;
+
++ (NSArray *)virtualFriends;
++ (void)saveVirtualFriends:(NSArray *)friends;
++ (void)rebuildMessages;
++ (NSString *)nextFriendID;
++ (NSArray *)parseChatText:(NSString *)text;
++ (NSString *)chatTextFromLines:(NSArray *)lines;
+
+@end
 
 @interface TLFriendHelper : NSObject
 
@@ -48,5 +79,8 @@
 - (TLUser *)getFriendInfoByUserID:(NSString *)userID;
 
 - (TLGroup *)getGroupInfoByGroupID:(NSString *)groupID;
+
+/// 从虚拟数据重新加载好友（增删改后调用）
+- (void)reloadVirtualFriends;
 
 @end

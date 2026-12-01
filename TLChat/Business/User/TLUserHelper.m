@@ -8,6 +8,7 @@
 
 #import "TLUserHelper.h"
 #import "TLDBUserStore.h"
+#import "TLFriendHelper.h"
 
 @implementation TLUserHelper
 @synthesize user = _user;
@@ -38,6 +39,48 @@
     user.detailInfo.momentsWallURL = @"http://img06.tooopen.com/images/20160913/tooopen_sy_178786212749.jpg";
 
     [self setUser:user];
+    [self applyVirtualProfile];
+}
+
+- (void)applyVirtualProfile
+{
+    if (self.user == nil) {
+        return;
+    }
+    NSString *name = [TLVirtualManager meName];
+    if (name.length > 0) {
+        self.user.nikeName = name;
+    }
+    NSString *avatarPath = [TLVirtualManager meAvatarPath];
+    if (avatarPath.length > 0) {
+        self.user.avatarPath = avatarPath;
+    }
+}
+
+- (void)updateName:(NSString *)name
+{
+    if (name.length == 0) {
+        return;
+    }
+    [TLVirtualManager setMeName:name];
+    [self applyVirtualProfile];
+    [self setUser:self.user];
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"TLVirtualProfileDidChange" object:nil];
+}
+
+- (void)updateAvatar:(UIImage *)avatar
+{
+    if (!avatar) {
+        return;
+    }
+    NSString *fileName = [TLVirtualManager saveAvatarImage:avatar withKey:@"me"];
+    if (fileName.length == 0) {
+        return;
+    }
+    [TLVirtualManager setMeAvatarFileName:fileName];
+    [self applyVirtualProfile];
+    [self setUser:self.user];
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"TLVirtualProfileDidChange" object:nil];
 }
 
 - (void)setUser:(TLUser *)user
@@ -58,6 +101,17 @@
             _user = [userStore userByID:self.userID];
             if (!_user) {
                 [[NSUserDefaults standardUserDefaults] setObject:@"" forKey:@"loginUid"];
+            }
+            else {
+                // 应用本地保存的自定义名字和头像
+                NSString *name = [TLVirtualManager rawMeName];
+                if (name.length > 0) {
+                    _user.nikeName = name;
+                }
+                NSString *avatarPath = [TLVirtualManager meAvatarPath];
+                if (avatarPath.length > 0) {
+                    _user.avatarPath = avatarPath;
+                }
             }
         }
     }

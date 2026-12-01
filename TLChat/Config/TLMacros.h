@@ -47,6 +47,8 @@
 
 #pragma mark - # Methods
 #define     TLURL(urlString)    [NSURL URLWithString:urlString]
+// 本地绝对路径头像用 imageWithContentsOfFile，bundle 资源名用 imageNamed
+#define     TLImageNamedOrFile(name) ([NSString stringWithFormat:@"%@", (name)].length > 0 && [(name) hasPrefix:@"/"] ? [UIImage imageWithContentsOfFile:(name)] : [UIImage imageNamed:(name)])
 #define     TLNoNilString(str)  (str.length > 0 ? str : @"")
 #define     TLWeakSelf(type)    __weak typeof(type) weak##type = type;
 #define     TLStrongSelf(type)  __strong typeof(type) strong##type = type;

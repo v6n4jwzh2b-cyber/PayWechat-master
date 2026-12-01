@@ -9,8 +9,222 @@
 #import "TLFriendHelper.h"
 #import "TLDBFriendStore.h"
 #import "TLDBGroupStore.h"
+#import "TLDBConversationSQL.h"
+#import "TLMessageManager.h"
+#import "TLTextMessage.h"
 
 static TLFriendHelper *friendHelper = nil;
+
+#pragma mark - TLVirtualManager -
+@implementation TLVirtualManager
+
++ (NSString *)dataPath
+{
+    NSString *dir = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject];
+    NSString *vdir = [dir stringByAppendingPathComponent:@"VirtualData"];
+    if (![[NSFileManager defaultManager] fileExistsAtPath:vdir]) {
+        [[NSFileManager defaultManager] createDirectoryAtPath:vdir withIntermediateDirectories:YES attributes:nil error:nil];
+    }
+    return [vdir stringByAppendingPathComponent:@"data.json"];
+}
+
++ (NSString *)avatarDir
+{
+    NSString *dir = [NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES) firstObject];
+    NSString *adir = [[dir stringByAppendingPathComponent:@"VirtualData"] stringByAppendingPathComponent:@"Avatar"];
+    if (![[NSFileManager defaultManager] fileExistsAtPath:adir]) {
+        [[NSFileManager defaultManager] createDirectoryAtPath:adir withIntermediateDirectories:YES attributes:nil error:nil];
+    }
+    return adir;
+}
+
++ (NSMutableDictionary *)readData
+{
+    NSString *path = [self dataPath];
+    NSData *data = [NSData dataWithContentsOfFile:path];
+    NSMutableDictionary *dict = nil;
+    if (data) {
+        NSDictionary *json = [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:nil];
+        if ([json isKindOfClass:[NSDictionary class]]) {
+            dict = [json mutableCopy];
+        }
+    }
+    if (!dict) {
+        // 首次创建：name 留空表示"未自定义"，避免覆盖登录账号原本的名字，也避免递归读取 user
+        dict = [@{@"me": [@{@"name": @"", @"avatar": @""} mutableCopy],
+                  @"friends": [NSMutableArray array]} mutableCopy];
+        [self writeData:dict];
+    }
+    if (![dict objectForKey:@"me"]) {
+        [dict setObject:[@{@"name": @"我", @"avatar": @""} mutableCopy] forKey:@"me"];
+    }
+    if (![dict objectForKey:@"friends"]) {
+        [dict setObject:[NSMutableArray array] forKey:@"friends"];
+    }
+    return dict;
+}
+
++ (void)writeData:(NSDictionary *)data
+{
+    NSData *json = [NSJSONSerialization dataWithJSONObject:data options:NSJSONWritingPrettyPrinted error:nil];
+    [json writeToFile:[self dataPath] atomically:YES];
+}
+
++ (NSString *)meName
+{
+    NSString *raw = [self rawMeName];
+    return raw.length > 0 ? raw : [TLUserHelper sharedHelper].user.nikeName;
+}
+
++ (NSString *)rawMeName
+{
+    NSDictionary *me = [[self readData] objectForKey:@"me"];
+    return [me objectForKey:@"name"];
+}
+
++ (NSString *)meAvatarFileName
+{
+    NSDictionary *me = [[self readData] objectForKey:@"me"];
+    NSString *name = [me objectForKey:@"avatar"];
+    return name.length > 0 ? name : nil;
+}
+
++ (NSString *)meAvatarPath
+{
+    NSString *fileName = [self meAvatarFileName];
+    return fileName.length > 0 ? [[self avatarDir] stringByAppendingPathComponent:fileName] : nil;
+}
+
++ (void)setMeName:(NSString *)name
+{
+    NSMutableDictionary *data = [self readData];
+    NSMutableDictionary *me = [[data objectForKey:@"me"] mutableCopy];
+    [me setObject:(name.length > 0 ? name : @"") forKey:@"name"];
+    [data setObject:me forKey:@"me"];
+    [self writeData:data];
+}
+
++ (void)setMeAvatarFileName:(NSString *)fileName
+{
+    NSMutableDictionary *data = [self readData];
+    NSMutableDictionary *me = [[data objectForKey:@"me"] mutableCopy];
+    [me setObject:(fileName.length > 0 ? fileName : @"") forKey:@"avatar"];
+    [data setObject:me forKey:@"me"];
+    [self writeData:data];
+}
+
++ (NSString *)saveAvatarImage:(UIImage *)image withKey:(NSString *)key
+{
+    if (!image) {
+        return nil;
+    }
+    NSString *fileName = [NSString stringWithFormat:@"%@_%ld.png", key, (long)[[NSDate date] timeIntervalSince1970]];
+    NSString *path = [[self avatarDir] stringByAppendingPathComponent:fileName];
+    NSData *png = UIImagePNGRepresentation(image);
+    if ([png writeToFile:path atomically:YES]) {
+        return fileName;
+    }
+    return nil;
+}
+
++ (NSArray *)virtualFriends
+{
+    NSArray *friends = [[self readData] objectForKey:@"friends"];
+    return friends ?: @[];
+}
+
++ (NSString *)nextFriendID
+{
+    return [NSString stringWithFormat:@"v_%ld", (long)[[NSDate date] timeIntervalSince1970]];
+}
+
++ (NSArray *)parseChatText:(NSString *)text
+{
+    NSMutableArray *result = [NSMutableArray array];
+    NSArray *lines = [text componentsSeparatedByCharactersInSet:[NSCharacterSet newlineCharacterSet]];
+    for (NSString *rawLine in lines) {
+        NSString *line = [rawLine stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+        if (line.length == 0) {
+            continue;
+        }
+        NSString *from = @"friend";
+        NSString *content = line;
+        if ([line hasPrefix:@"我:"] || [line hasPrefix:@"我："]) {
+            from = @"me";
+            content = [line substringFromIndex:2];
+        }
+        else if ([line hasPrefix:@"对方:"] || [line hasPrefix:@"对方："]) {
+            from = @"friend";
+            content = [line substringFromIndex:3];
+        }
+        content = [content stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+        if (content.length > 0) {
+            [result addObject:@{@"from": from, @"text": content}];
+        }
+    }
+    return result;
+}
+
++ (NSString *)chatTextFromLines:(NSArray *)lines
+{
+    NSMutableArray *texts = [NSMutableArray array];
+    for (NSDictionary *line in lines) {
+        NSString *prefix = [[line objectForKey:@"from"] isEqualToString:@"me"] ? @"我: " : @"对方: ";
+        [texts addObject:[prefix stringByAppendingString:TLNoNilString([line objectForKey:@"text"])]];
+    }
+    return [texts componentsJoinedByString:@"\n"];
+}
+
++ (void)saveVirtualFriends:(NSArray *)friends
+{
+    NSMutableDictionary *data = [self readData];
+    [data setObject:(friends ?: @[]) forKey:@"friends"];
+    [self writeData:data];
+    [[TLFriendHelper sharedFriendHelper] reloadVirtualFriends];
+    [self rebuildMessages];
+}
+
++ (void)rebuildMessages
+{
+    NSString *uid = [TLUserHelper sharedHelper].userID;
+    if (uid.length == 0) {
+        return;
+    }
+    TLMessageManager *manager = [TLMessageManager sharedInstance];
+    NSArray *friends = [self virtualFriends];
+    for (NSDictionary *friend in friends) {
+        NSString *fid = [friend objectForKey:@"id"];
+        if (fid.length == 0) {
+            continue;
+        }
+        // 重建：先清空该好友的全部旧消息和会话，再按预设写入
+        [manager.messageStore deleteMessagesByUserID:uid partnerID:fid];
+        [manager.conversationStore deleteConversationByUid:uid fid:fid];
+        NSArray *lines = [friend objectForKey:@"chat"] ?: @[];
+        NSDate *baseDate = [NSDate dateWithTimeIntervalSinceNow:-(lines.count + 1) * 60];
+        for (NSInteger i = 0; i < lines.count; i++) {
+            NSDictionary *line = [lines objectAtIndex:i];
+            TLTextMessage *message = [[TLTextMessage alloc] init];
+            message.messageID = [NSString stringWithFormat:@"virtual_%@_%ld", fid, (long)i];
+            message.userID = uid;
+            message.friendID = fid;
+            message.partnerType = TLPartnerTypeUser;
+            message.ownerTyper = [[line objectForKey:@"from"] isEqualToString:@"me"] ? TLMessageOwnerTypeSelf : TLMessageOwnerTypeFriend;
+            message.date = [baseDate dateByAddingTimeInterval:i * 60];
+            message.text = [line objectForKey:@"text"];
+            [manager.messageStore addMessage:message];
+        }
+        // 写入会话（未读数为0）
+        if (lines.count > 0) {
+            NSString *sql = [NSString stringWithFormat:@"REPLACE INTO %@ (uid, fid, conv_type, date, unread_count, ext1, ext2, ext3, ext4, ext5) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONV_TABLE_NAME];
+            TLTextMessage *last = [[TLTextMessage alloc] init];
+            last.text = [[lines lastObject] objectForKey:@"text"];
+            [manager.conversationStore excuteSQL:sql withArrParameter:@[uid, fid, @0, TLTimeStamp([baseDate dateByAddingTimeInterval:(lines.count - 1) * 60]), @0, @"", @"", @"", @"", @""]];
+        }
+    }
+}
+
+@end
 
 @interface TLFriendHelper ()
 
@@ -45,6 +259,27 @@ static TLFriendHelper *friendHelper = nil;
         [self p_initTestData];
     }
     return self;
+}
+
+- (void)reloadVirtualFriends
+{
+    NSArray *friends = [TLVirtualManager virtualFriends];
+    NSMutableArray *users = [NSMutableArray array];
+    for (NSDictionary *dict in friends) {
+        TLUser *user = [[TLUser alloc] init];
+        user.userID = [dict objectForKey:@"id"];
+        user.nikeName = [dict objectForKey:@"name"];
+        user.remarkName = [dict objectForKey:@"name"];
+        NSString *avatar = [dict objectForKey:@"avatar"];
+        if (avatar.length > 0) {
+            user.avatarPath = [[TLVirtualManager avatarDir] stringByAppendingPathComponent:avatar];
+        }
+        [users addObject:user];
+    }
+    [self.friendsData removeAllObjects];
+    [self.friendsData addObjectsFromArray:users];
+    [self.friendStore updateFriendsData:self.friendsData forUid:[TLUserHelper sharedHelper].userID];
+    [self p_resetFriendData];
 }
 
 #pragma mark - Public Methods -
@@ -170,37 +405,11 @@ static TLFriendHelper *friendHelper = nil;
 
 - (void)p_initTestData
 {
-    // 好友数据
-    NSString *path = [[NSBundle mainBundle] pathForResource:@"FriendList" ofType:@"json"];
-    NSData *jsonData = [NSData dataWithContentsOfFile:path];
-    NSArray *jsonArray = [NSJSONSerialization JSONObjectWithData:jsonData options:NSJSONReadingAllowFragments error:nil];
-    NSArray *arr = [TLUser mj_objectArrayWithKeyValuesArray:jsonArray];
-    [self.friendsData removeAllObjects];
-    [self.friendsData addObjectsFromArray:arr];
-    // 更新好友数据到数据库
-    BOOL ok = [self.friendStore updateFriendsData:self.friendsData forUid:[TLUserHelper sharedHelper].userID];
-    if (!ok) {
-        DDLogError(@"保存好友数据到数据库失败!");
-    }
-    dispatch_async(dispatch_get_global_queue(0, 0), ^{
-        [self p_resetFriendData];
-    });
-    
-    // 群数据
-    path = [[NSBundle mainBundle] pathForResource:@"FriendGroupList" ofType:@"json"];
-    jsonData = [NSData dataWithContentsOfFile:path];
-    jsonArray = [NSJSONSerialization JSONObjectWithData:jsonData options:NSJSONReadingAllowFragments error:nil];
-    arr = [TLGroup mj_objectArrayWithKeyValuesArray:jsonArray];
+    // 好友数据：只使用用户自己创建的虚拟人物，不再加载 bundle 里的示例好友
+    [self reloadVirtualFriends];
+    // 清空示例群数据
     [self.groupsData removeAllObjects];
-    [self.groupsData addObjectsFromArray:arr];
-    ok = [self.groupStore updateGroupsData:self.groupsData forUid:[TLUserHelper sharedHelper].userID];
-    if (!ok) {
-        DDLogError(@"保存群数据到数据库失败!");
-    }
-    // 生成Group Icon
-    for (TLGroup *group in self.groupsData) {
-        [TLUIUtility createGroupAvatar:group finished:nil];
-    }
+    [self.groupStore updateGroupsData:self.groupsData forUid:[TLUserHelper sharedHelper].userID];
 }
 
 #pragma mark - Getter
