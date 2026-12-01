@@ -11,6 +11,7 @@
 @interface YQPayKeyWordVC : UIViewController
 @property (nonatomic, copy) void (^block)(CGFloat money);
 @property (nonatomic, assign) CGFloat money;
+@property (nonatomic, copy) NSString *payeeName;
 
 - (void)showInViewController:(UIViewController *)vc money:(CGFloat)money completed:(void (^)(CGFloat money))completed;
 

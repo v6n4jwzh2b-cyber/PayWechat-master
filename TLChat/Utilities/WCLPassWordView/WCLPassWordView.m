@@ -18,18 +18,30 @@
 
 static NSString  * const MONEYNUMBERS = @"0123456789";
 
+- (instancetype)initWithFrame:(CGRect)frame {
+    self = [super initWithFrame:frame];
+    if (self) {
+        [self p_setup];
+    }
+    return self;
+}
+
 - (instancetype)initWithCoder:(NSCoder *)coder {
     self = [super initWithCoder:coder];
     if (self) {
-        self.textStore = [NSMutableString string];
-        self.squareWidth = 45;
-        self.passWordNum = 6;
-        self.pointRadius = 6;
-        self.rectColor = [UIColor colorWithRed:51.0/255.0 green:51.0/255.0 blue:51.0/255.0 alpha:1.0];
-        self.pointColor = [UIColor colorWithRed:223.0/255.0 green:223.0/255.0 blue:223.0/255.0 alpha:1.0];
+        [self p_setup];
         [self becomeFirstResponder];
     }
     return self;
+}
+
+- (void)p_setup {
+    self.textStore = [NSMutableString string];
+    self.squareWidth = 45;
+    self.passWordNum = 6;
+    self.pointRadius = 6;
+    self.rectColor = [UIColor colorWithRed:51.0/255.0 green:51.0/255.0 blue:51.0/255.0 alpha:1.0];
+    self.pointColor = [UIColor colorWithRed:223.0/255.0 green:223.0/255.0 blue:223.0/255.0 alpha:1.0];
 }
 
 /**

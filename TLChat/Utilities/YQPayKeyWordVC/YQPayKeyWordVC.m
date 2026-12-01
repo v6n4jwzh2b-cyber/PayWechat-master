@@ -8,217 +8,280 @@
 
 #import "YQPayKeyWordVC.h"
 #import "Masonry.h"
-#import "YQInputPayKeyWordView.h"
-#import "YQSelectPayStyleView.h"
-#import "UIColor+PPCategory.h"
+#import "WCLPassWordView.h"
 
 @interface YQPayKeyWordVC ()<WCLPassWordViewDelegate>
-
-@property (weak, nonatomic) IBOutlet UIButton *leftBT;
-@property (weak, nonatomic) IBOutlet UILabel *titleLabel;
-@property (weak, nonatomic) IBOutlet UIView *customView;
-@property (weak, nonatomic) IBOutlet UIView *backGroundView;
-@property (weak, nonatomic) IBOutlet UIView *contentView;
-@property (strong, nonatomic) YQInputPayKeyWordView *keyWordView;
-@property (strong, nonatomic) YQSelectPayStyleView *selectPayStyleView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *cutomViewHeight;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *contentViewCenterY;
-
+@property (nonatomic, strong) UIView *maskView;
+@property (nonatomic, strong) UIView *panelView;
+@property (nonatomic, strong) WCLPassWordView *passWord;
 @end
 
 @implementation YQPayKeyWordVC
 
-- (void)dealloc {
-    
-}
-
 - (void)viewDidLoad {
     [super viewDidLoad];
-    // Do any additional setup after loading the view from its nib.
     self.view.backgroundColor = [UIColor clearColor];
-    self.backGroundView.alpha = 0;
-    self.contentView.alpha = 0;
-    [self addKeyWordView];
+    [self p_buildUI];
 }
 
-- (void)addKeyWordView {
-    self.titleLabel.text = @"请输入支付密码";
-    [self.leftBT setImage:[UIImage imageNamed:@"pay-close"] forState:UIControlStateNormal];
-    [self.leftBT setImage:[UIImage imageNamed:@"pay-close#"] forState:UIControlStateHighlighted];
-    [self.customView addSubview:self.keyWordView];
-    [self.keyWordView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.offset(0);
-        make.right.offset(0);
-        make.top.offset(0);
-        make.height.offset(215);
+#pragma mark - UI -
+- (void)p_buildUI {
+    // 遮罩
+    UIView *maskView = [[UIView alloc] init];
+    maskView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.45];
+    maskView.alpha = 0;
+    [self.view addSubview:maskView];
+    self.maskView = maskView;
+    [maskView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.mas_equalTo(self.view);
     }];
-    self.cutomViewHeight.constant = 215;
-    self.contentViewCenterY.constant = -100;
-    [self.view setNeedsLayout];
-}
+    UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(disMissAction:)];
+    [maskView addGestureRecognizer:tap];
 
-- (void)disMissKeyWordView {
-    [UIView animateWithDuration:0.15 delay:0.0 options:UIViewAnimationOptionCurveLinear animations:^{
-        self.contentView.alpha = 0;
-    } completion:^(BOOL finished) {
-        [self.keyWordView removeFromSuperview];
-        [UIView animateWithDuration:0.15 delay:0.0 options:UIViewAnimationOptionCurveLinear animations:^{
-            self.contentView.alpha = 1;
-        } completion:nil];
-        [self addKeyAnimation];
+    // 底部面板
+    UIView *panel = [[UIView alloc] init];
+    panel.backgroundColor = [UIColor whiteColor];
+    panel.layer.cornerRadius = 12;
+    panel.layer.masksToBounds = YES;
+    [self.view addSubview:panel];
+    self.panelView = panel;
+    [panel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.and.right.and.bottom.mas_equalTo(self.view);
+        make.height.mas_equalTo(470);
     }];
-}
 
-- (void)addSelectPayStyleView {
-    self.titleLabel.text = @"请选择支付方式";
-    [self.leftBT setImage:[UIImage imageNamed:@"pay-back"] forState:UIControlStateNormal];
-    [self.leftBT setImage:[UIImage imageNamed:@"pay-back"] forState:UIControlStateHighlighted];
-    [self.customView addSubview:self.selectPayStyleView];
-    [self.selectPayStyleView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.offset(0);
-        make.right.offset(0);
-        make.top.offset(0);
-        make.height.offset(140);
+    // 关闭按钮
+    UIButton *closeBtn = [UIButton buttonWithType:UIButtonTypeCustom];
+    [closeBtn setTitle:@"✕" forState:UIControlStateNormal];
+    [closeBtn setTitleColor:[UIColor colorWithWhite:0.4 alpha:1] forState:UIControlStateNormal];
+    closeBtn.titleLabel.font = [UIFont systemFontOfSize:20];
+    [closeBtn addTarget:self action:@selector(disMissAction:) forControlEvents:UIControlEventTouchUpInside];
+    [panel addSubview:closeBtn];
+    [closeBtn mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(12);
+        make.top.mas_equalTo(8);
+        make.width.and.height.mas_equalTo(40);
     }];
-    self.cutomViewHeight.constant = 140;
-    self.contentViewCenterY.constant = -65;
-    [self.view setNeedsLayout];
-}
 
-- (void)disMissSelectPayStyleView {
-    [UIView animateWithDuration:0.15 delay:0.0 options:UIViewAnimationOptionCurveLinear animations:^{
-        self.contentView.alpha = 0;
-    } completion:^(BOOL finished) {
-        [self.selectPayStyleView removeFromSuperview];
-        [UIView animateWithDuration:0.15 delay:0.0 options:UIViewAnimationOptionCurveLinear animations:^{
-            self.contentView.alpha = 1;
-        } completion:nil];
-        [self addKeyAnimation];
+    // 商家名
+    UILabel *nameLabel = [[UILabel alloc] init];
+    nameLabel.text = self.payeeName.length > 0 ? self.payeeName : @"泰州盈捷餐饮";
+    nameLabel.font = [UIFont systemFontOfSize:15];
+    nameLabel.textColor = [UIColor colorWithWhite:0.2 alpha:1];
+    nameLabel.textAlignment = NSTextAlignmentCenter;
+    [panel addSubview:nameLabel];
+    [nameLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.and.right.mas_equalTo(panel);
+        make.top.mas_equalTo(66);
     }];
+
+    // 金额
+    UILabel *moneyLabel = [[UILabel alloc] init];
+    moneyLabel.text = [NSString stringWithFormat:@"¥%.2f", self.money];
+    moneyLabel.font = [UIFont systemFontOfSize:32 weight:UIFontWeightMedium];
+    moneyLabel.textColor = [UIColor colorWithWhite:0.1 alpha:1];
+    moneyLabel.textAlignment = NSTextAlignmentCenter;
+    [panel addSubview:moneyLabel];
+    [moneyLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.and.right.mas_equalTo(panel);
+        make.top.mas_equalTo(nameLabel.mas_bottom).mas_offset(8);
+    }];
+
+    // 分隔线
+    UIView *line1 = [[UIView alloc] init];
+    line1.backgroundColor = [UIColor colorWithWhite:0.92 alpha:1];
+    [panel addSubview:line1];
+    [line1 mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.and.right.mas_equalTo(panel);
+        make.top.mas_equalTo(moneyLabel.mas_bottom).mas_offset(20);
+        make.height.mas_equalTo(0.6);
+    }];
+
+    // 付款方式标题 + 更改
+    UILabel *methodTitle = [[UILabel alloc] init];
+    methodTitle.text = @"付款方式";
+    methodTitle.font = [UIFont systemFontOfSize:14];
+    methodTitle.textColor = [UIColor colorWithWhite:0.55 alpha:1];
+    [panel addSubview:methodTitle];
+    [methodTitle mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(20);
+        make.top.mas_equalTo(line1.mas_bottom).mas_offset(14);
+    }];
+
+    UILabel *changeLabel = [[UILabel alloc] init];
+    changeLabel.text = @"更改";
+    changeLabel.font = [UIFont systemFontOfSize:14];
+    changeLabel.textColor = [UIColor colorWithRed:0.23 green:0.48 blue:0.86 alpha:1];
+    [panel addSubview:changeLabel];
+    [changeLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.right.mas_equalTo(-20);
+        make.centerY.mas_equalTo(methodTitle);
+    }];
+
+    // 零钱行
+    UIView *balanceRow = [[UIView alloc] init];
+    balanceRow.backgroundColor = [UIColor colorWithRed:1.0 green:0.98 blue:0.90 alpha:1];
+    balanceRow.layer.cornerRadius = 6;
+    [panel addSubview:balanceRow];
+    [balanceRow mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(20);
+        make.right.mas_equalTo(-20);
+        make.top.mas_equalTo(methodTitle.mas_bottom).mas_offset(12);
+        make.height.mas_equalTo(46);
+    }];
+
+    UILabel *coin = [[UILabel alloc] init];
+    coin.text = @"¥";
+    coin.textAlignment = NSTextAlignmentCenter;
+    coin.textColor = [UIColor colorWithRed:0.95 green:0.72 blue:0.20 alpha:1];
+    coin.font = [UIFont systemFontOfSize:18 weight:UIFontWeightMedium];
+    coin.layer.cornerRadius = 13;
+    coin.layer.borderColor = [UIColor colorWithRed:0.95 green:0.72 blue:0.20 alpha:1].CGColor;
+    coin.layer.borderWidth = 1;
+    [balanceRow addSubview:coin];
+    [coin mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(12);
+        make.centerY.mas_equalTo(balanceRow);
+        make.width.and.height.mas_equalTo(26);
+    }];
+
+    UILabel *balanceLabel = [[UILabel alloc] init];
+    balanceLabel.text = @"零钱";
+    balanceLabel.font = [UIFont systemFontOfSize:15];
+    balanceLabel.textColor = [UIColor colorWithWhite:0.25 alpha:1];
+    [balanceRow addSubview:balanceLabel];
+    [balanceLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(coin.mas_right).mas_offset(10);
+        make.centerY.mas_equalTo(balanceRow);
+    }];
+
+    UILabel *checkLabel = [[UILabel alloc] init];
+    checkLabel.text = @"✓";
+    checkLabel.font = [UIFont systemFontOfSize:20 weight:UIFontWeightMedium];
+    checkLabel.textColor = [self pGreen];
+    [balanceRow addSubview:checkLabel];
+    [checkLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.right.mas_equalTo(-16);
+        make.centerY.mas_equalTo(balanceRow);
+    }];
+
+    // 密码框
+    WCLPassWordView *passWord = [[WCLPassWordView alloc] init];
+    passWord.backgroundColor = [UIColor whiteColor];
+    passWord.passWordNum = 6;
+    passWord.squareWidth = 44;
+    passWord.pointRadius = 5;
+    passWord.rectColor = [UIColor colorWithWhite:0.90 alpha:1];
+    passWord.pointColor = [UIColor colorWithWhite:0.15 alpha:1];
+    passWord.delegate = self;
+    [panel addSubview:passWord];
+    self.passWord = passWord;
+    [passWord mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.and.right.mas_equalTo(panel);
+        make.top.mas_equalTo(balanceRow.mas_bottom).mas_offset(16);
+        make.height.mas_equalTo(56);
+    }];
+
+    // 自定义数字键盘
+    [self p_buildKeypadInView:panel below:passWord];
 }
 
-- (void)showInViewController:(UIViewController *)vc  money:(CGFloat)money completed:(void (^)(CGFloat money))completed{
+- (UIColor *)pGreen {
+    return [UIColor colorWithRed:0.10196078431372549 green:0.67843137254901964 blue:0.098039215686274508 alpha:1];
+}
+
+- (void)p_buildKeypadInView:(UIView *)panel below:(WCLPassWordView *)passWord {
+    CGFloat keyH = 50;
+    UIView *keysContainer = [[UIView alloc] init];
+    [panel addSubview:keysContainer];
+    [keysContainer mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.and.right.and.bottom.mas_equalTo(panel);
+        make.top.mas_equalTo(passWord.mas_bottom).mas_offset(10);
+    }];
+
+    NSArray *titles = @[@"1",@"2",@"3",@"4",@"5",@"6",@"7",@"8",@"9",@"",@"0",@"⌫"];
+    for (NSInteger i = 0; i < titles.count; i++) {
+        NSInteger col = i % 3;
+        NSInteger row = i / 3;
+        UIButton *btn = [UIButton buttonWithType:UIButtonTypeCustom];
+        NSString *title = titles[i];
+        [btn setTitle:title forState:UIControlStateNormal];
+        [btn setTitleColor:[UIColor colorWithWhite:0.13 alpha:1] forState:UIControlStateNormal];
+        btn.titleLabel.font = [UIFont systemFontOfSize:22 weight:UIFontWeightLight];
+        if (i == 11) {
+            btn.tag = 100;
+        } else if (title.length > 0) {
+            btn.tag = [title integerValue];
+        }
+        [btn addTarget:self action:@selector(p_keyPressed:) forControlEvents:UIControlEventTouchUpInside];
+        [keysContainer addSubview:btn];
+        [btn mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.left.mas_equalTo(col * ([UIScreen mainScreen].bounds.size.width / 3));
+            make.top.mas_equalTo(row * keyH);
+            make.width.mas_equalTo([UIScreen mainScreen].bounds.size.width / 3);
+            make.height.mas_equalTo(keyH);
+        }];
+    }
+}
+
+- (void)p_keyPressed:(UIButton *)btn {
+    if (btn.tag == 100) {
+        [self.passWord deleteBackward];
+    } else {
+        [self.passWord insertText:[NSString stringWithFormat:@"%ld", (long)btn.tag]];
+    }
+}
+
+#pragma mark - Show / Dismiss -
+- (void)showInViewController:(UIViewController *)vc money:(CGFloat)money completed:(void (^)(CGFloat money))completed {
     if (vc) {
         [vc addChildViewController:self];
         [vc.view addSubview:self.view];
         self.block = completed;
         self.money = money;
-        self.keyWordView.moneyLbl.text = [NSString stringWithFormat:@"￥%.2f",money];
         [self show];
         [self.view mas_makeConstraints:^(MASConstraintMaker *make) {
-            make.edges.insets(UIEdgeInsetsMake(0, 0, 0, 0));
+            make.edges.insets(UIEdgeInsetsZero);
         }];
-    }
-}
-
-- (YQInputPayKeyWordView *)keyWordView {
-    if (_keyWordView == nil) {
-        __weak typeof(self) weakSelf = self;
-        _keyWordView = [YQInputPayKeyWordView initFromNibSelectBlock:^{
-            [weakSelf disMissKeyWordView];
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.15 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                [weakSelf addSelectPayStyleView];
-            });
-        }];
-        _keyWordView.passWord.delegate = self;
-    }
-    return _keyWordView;
-}
-
-- (YQSelectPayStyleView *)selectPayStyleView {
-    if (_selectPayStyleView == nil) {
-        __weak typeof(self) weakSelf = self;
-        _selectPayStyleView = [YQSelectPayStyleView initFromNibPayStyleBlock:^(YQPayStyle style) {
-            [weakSelf disMissSelectPayStyleView];
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.15 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                [weakSelf addKeyWordView];
-            });
-            if (style == YQPayWechatStyle) {
-                weakSelf.keyWordView.payStyleIcon.image = [UIImage imageNamed:@"pay-wechat"];
-                weakSelf.keyWordView.payStyleLabel.text = @"微信支付";
-            }else {
-                weakSelf.keyWordView.payStyleIcon.image = [UIImage imageNamed:@"pay-youqun"];
-                weakSelf.keyWordView.payStyleLabel.text = @"零钱支付";
-            }
-        }];
-    }
-    return _selectPayStyleView;
-}
-
-- (IBAction)disMissAction:(UIButton *)sender {
-    if ([self.keyWordView superview]) {
-        [self disMiss];
-    }
-    if ([self.selectPayStyleView superview]) {
-        [self disMissSelectPayStyleView];
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.15 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [self addKeyWordView];
-        });
     }
 }
 
 - (void)show {
-    self.backGroundView.alpha = 0.7;
-    [UIView animateWithDuration:0.3 delay:0.0 options:UIViewAnimationOptionCurveLinear animations:^{
-        self.contentView.alpha = 1;
-    } completion:nil];
-    
-    [self addKeyAnimation];
+    [self.view layoutIfNeeded];
+    CGAffineTransform target = self.panelView.transform;
+    self.panelView.transform = CGAffineTransformMakeTranslation(0, 470);
+    [UIView animateWithDuration:0.25 animations:^{
+        self.maskView.alpha = 1;
+        self.panelView.transform = target;
+    }];
 }
 
-- (void)addKeyAnimation {
-    CAKeyframeAnimation *animation = [CAKeyframeAnimation animationWithKeyPath:@"transform.scale"];
-    animation.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
-    animation.calculationMode = kCAAnimationCubic;
-    animation.values = @[@1.07,@1.06,@1.05,@1.03,@1.02,@1.01,@1.0];
-    animation.duration = 0.4;
-    [self.contentView.layer addAnimation:animation forKey:@"transform.scale"];
+- (IBAction)disMissAction:(id)sender {
+    [UIView animateWithDuration:0.2 animations:^{
+        self.maskView.alpha = 0;
+        self.panelView.transform = CGAffineTransformMakeTranslation(0, 470);
+    } completion:^(BOOL finished) {
+        [self.view removeFromSuperview];
+        [self removeFromParentViewController];
+    }];
 }
 
-- (void)disMiss {
-    [self.view removeFromSuperview];
-    [self removeFromParentViewController];
-}
-
-#pragma mark - WCLPassWordViewDelegate
-/**
- *  监听输入的改变
- */
-- (void)passWordDidChange:(WCLPassWordView *)passWord {
-    NSLog(@"======密码改变：%@",passWord.textStore);
-}
-
-/**
- *  监听输入的完成时
- */
+#pragma mark - WCLPassWordViewDelegate -
 - (void)passWordCompleteInput:(WCLPassWordView *)passWord {
-    NSLog(@"+++++++密码输入完成");
-    [self disMiss];
-    if (self.block) {
-        self.block(_money);
-    }
-}
-
-/**
- *  监听开始输入
- */
-- (void)passWordBeginInput:(WCLPassWordView *)passWord {
-    NSLog(@"-------密码开始输入");
+    [UIView animateWithDuration:0.2 animations:^{
+        self.maskView.alpha = 0;
+        self.panelView.transform = CGAffineTransformMakeTranslation(0, 470);
+    } completion:^(BOOL finished) {
+        [self.view removeFromSuperview];
+        [self removeFromParentViewController];
+        if (self.block) {
+            self.block(_money);
+        }
+    }];
 }
 
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
-    // Dispose of any resources that can be recreated.
 }
-
-/*
-#pragma mark - Navigation
-
-// In a storyboard-based application, you will often want to do a little preparation before navigation
-- (void)prepareForSegue:(UIStoryboardSegue *)segue sender:(id)sender {
-    // Get the new view controller using [segue destinationViewController].
-    // Pass the selected object to the new view controller.
-}
-*/
 
 @end

@@ -11,5 +11,6 @@
 @interface TLSuccessViewController : TLViewController
 @property (weak, nonatomic) IBOutlet UILabel *moneyLbl;
 @property (nonatomic, copy) NSString *money;
+@property (nonatomic, copy) NSString *payeeName;
 
 @end

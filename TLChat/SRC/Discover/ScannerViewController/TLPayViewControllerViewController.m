@@ -15,9 +15,9 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
 
 @interface TLPayViewControllerViewController () <UIImagePickerControllerDelegate, UINavigationControllerDelegate, UITextFieldDelegate>
 @property (nonatomic, strong) UIView *headerView;
-@property (nonatomic, strong) UILabel *subtitleLabel;
 @property (nonatomic, strong) UITextField *remarkField;
 @property (nonatomic, strong) UILabel *amountLabel;
+@property (nonatomic, strong) UILabel *paidHintLabel;
 @property (nonatomic, strong) NSMutableString *amountText;
 @property (nonatomic, strong) UIView *keypadView;
 @end
@@ -26,66 +26,37 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = @"付款";
+    self.title = @"向商家付款";
 
     // 完全用代码重建界面（原 xib 的静态布局不再使用）
     for (UIView *subview in [self.view.subviews copy]) {
         [subview removeFromSuperview];
     }
-    self.view.backgroundColor = [UIColor colorWithRed:0.93725490196078431 green:0.93725490196078431 blue:0.95686274509803915 alpha:1];
+    self.view.backgroundColor = [self p_pageGreen];
     self.amountText = [NSMutableString string];
     [self p_buildUI];
     [self p_updatePayButton];
 }
 
+#pragma mark - Colors -
+- (UIColor *)p_pageGreen {
+    return [UIColor colorWithRed:0.8784313725490196 green:0.9411764705882353 blue:0.9058823529411765 alpha:1];
+}
+
+- (UIColor *)pPayGreen {
+    return [UIColor colorWithRed:0.10196078431372549 green:0.67843137254901964 blue:0.098039215686274508 alpha:1];
+}
+
 #pragma mark - UI -
 - (void)p_buildUI {
-    // ===== 顶部：付款给（可编辑）+ 头像（可点击更换）=====
+    // ===== 顶部：商家头像 + 可编辑名字 =====
     UIView *headerView = [[UIView alloc] init];
-    headerView.backgroundColor = [UIColor colorWithRed:0.93725490196078431 green:0.93725490196078431 blue:0.95686274509803915 alpha:1];
+    headerView.backgroundColor = [UIColor clearColor];
     [self.view addSubview:headerView];
     self.headerView = headerView;
     [headerView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.and.left.and.right.mas_equalTo(self.view);
-        make.height.mas_equalTo(130);
-    }];
-
-    UILabel *payToLabel = [[UILabel alloc] init];
-    payToLabel.text = @"付款给";
-    payToLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
-    payToLabel.textColor = [UIColor colorWithRed:0.13 green:0.13 blue:0.13 alpha:1];
-    [headerView addSubview:payToLabel];
-    [payToLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(20);
-        make.top.mas_equalTo(56);
-    }];
-
-    UITextField *payeeField = [[UITextField alloc] init];
-    payeeField.text = [self p_savedPayeeName];
-    payeeField.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
-    payeeField.textColor = [UIColor colorWithRed:0.13 green:0.13 blue:0.13 alpha:1];
-    payeeField.borderStyle = UITextBorderStyleNone;
-    payeeField.returnKeyType = UIReturnKeyDone;
-    payeeField.delegate = self;
-    [payeeField addTarget:self action:@selector(p_payeeNameChanged:) forControlEvents:UIControlEventEditingChanged];
-    [headerView addSubview:payeeField];
-    self.payeeField = payeeField;
-    [payeeField mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(payToLabel.mas_right).mas_offset(8);
-        make.centerY.mas_equalTo(payToLabel);
-        make.right.mas_lessThanOrEqualTo(headerView.mas_right).mas_offset(-84);
-    }];
-
-    UILabel *subtitleLabel = [[UILabel alloc] init];
-    subtitleLabel.text = [self p_savedPayeeName];
-    subtitleLabel.font = [UIFont systemFontOfSize:12];
-    subtitleLabel.textColor = [UIColor colorWithRed:0.55 green:0.55 blue:0.55 alpha:1];
-    [headerView addSubview:subtitleLabel];
-    self.subtitleLabel = subtitleLabel;
-    [subtitleLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(20);
-        make.top.mas_equalTo(payToLabel.mas_bottom).mas_offset(8);
-        make.right.mas_lessThanOrEqualTo(headerView.mas_right).mas_offset(-84);
+        make.height.mas_equalTo(94);
     }];
 
     UIImage *savedAvatar = [self p_savedAvatar];
@@ -99,9 +70,25 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
     [headerView addSubview:avatarView];
     self.avatarView = avatarView;
     [avatarView mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.right.mas_equalTo(-20);
-        make.centerY.mas_equalTo(payToLabel);
+        make.left.mas_equalTo(24);
+        make.top.mas_equalTo(22);
         make.width.and.height.mas_equalTo(46);
+    }];
+
+    UITextField *payeeField = [[UITextField alloc] init];
+    payeeField.text = [self p_savedPayeeName];
+    payeeField.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
+    payeeField.textColor = [UIColor colorWithRed:0.13 green:0.13 blue:0.13 alpha:1];
+    payeeField.borderStyle = UITextBorderStyleNone;
+    payeeField.returnKeyType = UIReturnKeyDone;
+    payeeField.delegate = self;
+    [payeeField addTarget:self action:@selector(p_payeeNameChanged:) forControlEvents:UIControlEventEditingChanged];
+    [headerView addSubview:payeeField];
+    self.payeeField = payeeField;
+    [payeeField mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(avatarView.mas_right).mas_offset(12);
+        make.centerY.mas_equalTo(avatarView);
+        make.right.mas_lessThanOrEqualTo(headerView.mas_right).mas_offset(-20);
     }];
 
     // ===== 底部：自定义数字键盘 =====
@@ -116,9 +103,9 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
     }];
     [self p_buildKeypad:keypadView];
 
-    // ===== 中间：金额 / 备注 =====
+    // ===== 中间：消费金额卡片 / 备注卡片 / 实付金额 =====
     UIView *contentView = [[UIView alloc] init];
-    contentView.backgroundColor = [UIColor whiteColor];
+    contentView.backgroundColor = [UIColor clearColor];
     [self.view addSubview:contentView];
     [contentView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.top.mas_equalTo(headerView.mas_bottom);
@@ -126,60 +113,96 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
         make.bottom.mas_equalTo(keypadView.mas_top);
     }];
 
-    UILabel *amountTitle = [[UILabel alloc] init];
-    amountTitle.text = @"付款金额";
-    amountTitle.font = [UIFont systemFontOfSize:13];
-    amountTitle.textColor = [UIColor colorWithRed:0.13 green:0.13 blue:0.13 alpha:1];
-    [contentView addSubview:amountTitle];
-    [amountTitle mas_makeConstraints:^(MASConstraintMaker *make) {
+    UIView *amountCard = [[UIView alloc] init];
+    amountCard.backgroundColor = [UIColor whiteColor];
+    amountCard.layer.cornerRadius = 8;
+    [contentView addSubview:amountCard];
+    [amountCard mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(20);
-        make.top.mas_equalTo(22);
+        make.right.mas_equalTo(-20);
+        make.top.mas_equalTo(6);
+        make.height.mas_equalTo(124);
+    }];
+
+    UILabel *amountTitle = [[UILabel alloc] init];
+    amountTitle.text = @"消费金额";
+    amountTitle.font = [UIFont systemFontOfSize:13];
+    amountTitle.textColor = [UIColor colorWithRed:0.20 green:0.20 blue:0.20 alpha:1];
+    [amountCard addSubview:amountTitle];
+    [amountTitle mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(16);
+        make.top.mas_equalTo(14);
     }];
 
     UILabel *yenLabel = [[UILabel alloc] init];
     yenLabel.text = @"¥";
-    yenLabel.font = [UIFont systemFontOfSize:30 weight:UIFontWeightLight];
-    yenLabel.textColor = [UIColor colorWithRed:0.1058823529 green:0.1058823529 blue:0.1058823529 alpha:1];
-    [contentView addSubview:yenLabel];
+    yenLabel.font = [UIFont systemFontOfSize:26 weight:UIFontWeightLight];
+    yenLabel.textColor = [UIColor colorWithRed:0.13 green:0.13 blue:0.13 alpha:1];
+    [amountCard addSubview:yenLabel];
     [yenLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(20);
-        make.top.mas_equalTo(amountTitle.mas_bottom).mas_offset(24);
+        make.left.mas_equalTo(16);
+        make.top.mas_equalTo(amountTitle.mas_bottom).mas_offset(26);
     }];
 
     UILabel *amountLabel = [[UILabel alloc] init];
-    amountLabel.font = [UIFont systemFontOfSize:30 weight:UIFontWeightLight];
-    amountLabel.textColor = [UIColor colorWithRed:0.1058823529 green:0.1058823529 blue:0.1058823529 alpha:1];
-    amountLabel.text = @"";
-    [contentView addSubview:amountLabel];
+    amountLabel.font = [UIFont systemFontOfSize:28 weight:UIFontWeightLight];
+    amountLabel.text = @"请输入";
+    amountLabel.textColor = [UIColor colorWithRed:0.75 green:0.75 blue:0.75 alpha:1];
+    [amountCard addSubview:amountLabel];
     self.amountLabel = amountLabel;
     [amountLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(yenLabel.mas_right).mas_offset(8);
+        make.left.mas_equalTo(yenLabel.mas_right).mas_offset(10);
         make.centerY.mas_equalTo(yenLabel);
-        make.right.mas_equalTo(-20);
+        make.right.mas_lessThanOrEqualTo(amountCard.mas_right).mas_offset(-16);
     }];
 
-    UIView *line = [[UIView alloc] init];
-    line.backgroundColor = [UIColor colorWithRed:0.88627450980392153 green:0.88627450980392153 blue:0.88627450980392153 alpha:1];
-    [contentView addSubview:line];
-    [line mas_makeConstraints:^(MASConstraintMaker *make) {
+    UIView *remarkCard = [[UIView alloc] init];
+    remarkCard.backgroundColor = [UIColor whiteColor];
+    remarkCard.layer.cornerRadius = 8;
+    [contentView addSubview:remarkCard];
+    [remarkCard mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(20);
         make.right.mas_equalTo(-20);
-        make.top.mas_equalTo(yenLabel.mas_bottom).mas_offset(20);
-        make.height.mas_equalTo(0.6);
+        make.top.mas_equalTo(amountCard.mas_bottom).mas_offset(12);
+        make.height.mas_equalTo(50);
+    }];
+
+    UILabel *remarkTitle = [[UILabel alloc] init];
+    remarkTitle.text = @"备注";
+    remarkTitle.font = [UIFont systemFontOfSize:14];
+    remarkTitle.textColor = [UIColor colorWithRed:0.20 green:0.20 blue:0.20 alpha:1];
+    [remarkCard addSubview:remarkTitle];
+    [remarkTitle mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(16);
+        make.centerY.mas_equalTo(remarkCard);
     }];
 
     UITextField *remarkField = [[UITextField alloc] init];
-    remarkField.placeholder = @"添加备注";
-    remarkField.font = [UIFont systemFontOfSize:12];
-    remarkField.textColor = [UIColor colorWithRed:0.34509803921568627 green:0.42352941176470588 blue:0.58823529411764708 alpha:1];
+    remarkField.placeholder = @"添加备注信息";
+    remarkField.font = [UIFont systemFontOfSize:13];
+    remarkField.textColor = [UIColor colorWithRed:0.60 green:0.60 blue:0.60 alpha:1];
+    remarkField.textAlignment = NSTextAlignmentRight;
     remarkField.borderStyle = UITextBorderStyleNone;
     remarkField.delegate = self;
-    [contentView addSubview:remarkField];
+    [remarkCard addSubview:remarkField];
     self.remarkField = remarkField;
     [remarkField mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(20);
+        make.left.mas_equalTo(remarkTitle.mas_right).mas_offset(12);
+        make.right.mas_equalTo(-16);
+        make.centerY.mas_equalTo(remarkCard);
+    }];
+
+    UILabel *paidHintLabel = [[UILabel alloc] init];
+    paidHintLabel.text = @"实付金额：¥0";
+    paidHintLabel.font = [UIFont systemFontOfSize:12];
+    paidHintLabel.textColor = [UIColor colorWithRed:0.45 green:0.45 blue:0.45 alpha:1];
+    paidHintLabel.textAlignment = NSTextAlignmentRight;
+    paidHintLabel.hidden = YES;
+    [contentView addSubview:paidHintLabel];
+    self.paidHintLabel = paidHintLabel;
+    [paidHintLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.right.mas_equalTo(-20);
-        make.top.mas_equalTo(line.mas_bottom).mas_offset(14);
+        make.bottom.mas_equalTo(contentView.mas_bottom).mas_offset(-8);
     }];
 }
 
@@ -192,7 +215,6 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
     CGFloat top = 8;
     CGFloat rowSpace = rowH + gap;
 
-    // 数字键：1-9，0（加宽跨两列），小数点
     NSArray *layout = @[
         @{@"t":@"1",@"tag":@1,@"x":@0,@"y":@0,@"w":@1},
         @{@"t":@"2",@"tag":@2,@"x":@1,@"y":@0,@"w":@1},
@@ -210,11 +232,14 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
     for (NSDictionary *item in layout) {
         UIButton *btn = [UIButton buttonWithType:UIButtonTypeCustom];
         [btn setTitle:item[@"t"] forState:UIControlStateNormal];
-        [btn setTitleColor:[UIColor colorWithRed:0.11 green:0.11 blue:0.11 alpha:1] forState:UIControlStateNormal];
+        [btn setTitleColor:[UIColor colorWithRed:0.13 green:0.13 blue:0.13 alpha:1] forState:UIControlStateNormal];
         btn.titleLabel.font = [UIFont systemFontOfSize:22 weight:UIFontWeightLight];
-        btn.backgroundColor = [UIColor whiteColor];
-        btn.layer.cornerRadius = 5;
-        btn.tag = [item[@"tag"] integerValue];
+        NSInteger tag = [item[@"tag"] integerValue];
+        btn.backgroundColor = (tag == 100 || tag == 101)
+            ? [UIColor colorWithRed:0.8470588235294118 green:0.8470588235294118 blue:0.8627450980392157 alpha:1]
+            : [UIColor whiteColor];
+        btn.layer.cornerRadius = 4;
+        btn.tag = tag;
         [btn addTarget:self action:@selector(p_keyPressed:) forControlEvents:UIControlEventTouchUpInside];
         [keypadView addSubview:btn];
         NSInteger x = [item[@"x"] integerValue];
@@ -233,7 +258,7 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
     [payButton setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
     [payButton setTitleColor:[UIColor whiteColor] forState:UIControlStateDisabled];
     payButton.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
-    payButton.layer.cornerRadius = 5;
+    payButton.layer.cornerRadius = 4;
     [payButton addTarget:self action:@selector(payAction:) forControlEvents:UIControlEventTouchUpInside];
     [keypadView addSubview:payButton];
     self.payBtn = payButton;
@@ -249,8 +274,13 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
     BOOL active = self.amountText.floatValue > 0;
     self.payBtn.enabled = active;
     self.payBtn.backgroundColor = active
-        ? [UIColor colorWithRed:0.10196078431372549 green:0.67843137254901964 blue:0.098039215686274508 alpha:1]
-        : [UIColor colorWithRed:0.74509803921568629 green:0.90980392156862744 blue:0.7686274509803922 alpha:1];
+        ? [self pPayGreen]
+        : [UIColor colorWithRed:0.37254901960784315 green:0.788235294117647 blue:0.5411764705882353 alpha:1];
+
+    self.paidHintLabel.hidden = !active;
+    if (active) {
+        self.paidHintLabel.text = [NSString stringWithFormat:@"实付金额：¥%@", self.amountText];
+    }
 }
 
 - (void)p_keyPressed:(UIButton *)btn {
@@ -277,14 +307,16 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
         }
         [self.amountText appendString:@"."];
     }
-    self.amountLabel.text = self.amountText;
+    self.amountLabel.text = self.amountText.length > 0 ? self.amountText : @"请输入";
+    self.amountLabel.textColor = self.amountText.length > 0
+        ? [UIColor colorWithRed:0.1058823529 green:0.1058823529 blue:0.1058823529 alpha:1]
+        : [UIColor colorWithRed:0.75 green:0.75 blue:0.75 alpha:1];
     [self p_updatePayButton];
 }
 
 #pragma mark - Events -
 - (void)p_payeeNameChanged:(UITextField *)textField {
     NSString *name = textField.text ?: @"";
-    self.subtitleLabel.text = name.length > 0 ? name : @"收款人";
     [[NSUserDefaults standardUserDefaults] setObject:name forKey:kTLPayeeNameKey];
     [[NSUserDefaults standardUserDefaults] synchronize];
 }
@@ -349,7 +381,9 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
         return;
     }
     __block id vc = self.navigationController.rootViewController;
-    [[YQPayKeyWordVC alloc] showInViewController:self money:money completed:^(CGFloat paid) {
+    YQPayKeyWordVC *keywordVC = [[YQPayKeyWordVC alloc] init];
+    keywordVC.payeeName = [self p_savedPayeeName];
+    [keywordVC showInViewController:self money:money completed:^(CGFloat paid) {
         NSLog(@"input ok %.2f", paid);
         [vc setHidesBottomBarWhenPushed:YES];
         [SVProgressHUD showWithStatus:@"微信支付..."];
@@ -357,6 +391,7 @@ static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
             [SVProgressHUD dismiss];
             TLSuccessViewController *successVC = [TLSuccessViewController new];
             successVC.money = [NSString stringWithFormat:@"%.2f", paid];
+            successVC.payeeName = [self p_savedPayeeName];
             [[vc navigationController] pushViewController:successVC animated:YES];
             [vc setHidesBottomBarWhenPushed:NO];
         });
