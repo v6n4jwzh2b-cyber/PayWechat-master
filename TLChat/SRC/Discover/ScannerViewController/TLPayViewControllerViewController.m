@@ -51,7 +51,6 @@ static UIImage *TLPayBackspaceImage(void) {
 @property (nonatomic, strong) UILabel *paidHintLabel;
 @property (nonatomic, strong) NSMutableString *amountText;
 @property (nonatomic, strong) UIView *keypadView;
-@property (nonatomic, strong) CAGradientLayer *bgLayer;
 @property (nonatomic, strong) UIView *cursorView;
 @property (nonatomic, strong) MASConstraint *cursorLeftConstraint;
 @property (nonatomic, strong) NSTimer *cursorTimer;
@@ -88,11 +87,6 @@ static UIImage *TLPayBackspaceImage(void) {
     self.cursorTimer = nil;
 }
 
-- (void)viewDidLayoutSubviews {
-    [super viewDidLayoutSubviews];
-    self.bgLayer.frame = self.view.bounds;
-}
-
 #pragma mark - Colors -
 - (UIColor *)p_pageGreen {
     return [UIColor colorWithRed:0.8784313725490196 green:0.9411764705882353 blue:0.9058823529411765 alpha:1];
@@ -118,17 +112,13 @@ static UIImage *TLPayBackspaceImage(void) {
     }
     CGFloat navHeight = statusBarHeight + 44;
 
-    // ===== 背景：绿→浅绿竖向渐变（顶栏和键盘盖在上面） =====
-    CAGradientLayer *bgLayer = [CAGradientLayer layer];
-    bgLayer.colors = @[
-        (id)[UIColor colorWithRed:197/255.0 green:228/255.0 blue:213/255.0 alpha:1].CGColor,
-        (id)[UIColor colorWithRed:223/255.0 green:236/255.0 blue:229/255.0 alpha:1].CGColor,
-    ];
-    bgLayer.locations = @[@0, @1];
-    bgLayer.startPoint = CGPointMake(0.5, 0);
-    bgLayer.endPoint = CGPointMake(0.5, 1);
-    [self.view.layer insertSublayer:bgLayer atIndex:0];
-    self.bgLayer = bgLayer;
+    // ===== 背景：直接使用用户提供的原图（渐变 + 阶梯水印，逐像素一致） =====
+    UIImageView *bgView = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"bg-pay"]];
+    bgView.contentMode = UIViewContentModeScaleToFill;
+    [self.view addSubview:bgView];
+    [bgView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.edges.mas_equalTo(self.view);
+    }];
 
     // ===== 自绘浅灰顶栏（标题 + 胶囊），系统导航栏已隐藏 =====
     UIView *navBar = [[UIView alloc] init];
@@ -203,83 +193,6 @@ static UIImage *TLPayBackspaceImage(void) {
         make.center.mas_equalTo(ring);
         make.width.and.height.mas_equalTo(5.5);
     }];
-
-    // ===== 右上角淡色阶梯水印（按原图逐格描出的矩形） =====
-    UIView *watermark = [[UIView alloc] init];
-    [self.view addSubview:watermark];
-    [watermark mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.right.mas_equalTo(self.view).mas_offset(-4);
-        make.top.mas_equalTo(navBar.mas_bottom).mas_offset(9);
-        make.width.mas_equalTo(118);
-        make.height.mas_equalTo(86);
-    }];
-    NSArray<NSValue *> *wmRects = @[
-        [NSValue valueWithCGRect:CGRectMake(67.9, 0.0, 51.8, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(66.1, 3.6, 51.8, 8.9)],
-        [NSValue valueWithCGRect:CGRectMake(64.3, 12.5, 51.8, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(64.3, 14.3, 8.9, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(64.3, 16.1, 7.1, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(35.7, 17.9, 35.7, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(76.9, 17.9, 39.3, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(35.7, 21.4, 35.7, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(75.1, 21.4, 39.3, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(34.0, 23.2, 37.5, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(75.1, 23.2, 39.3, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(34.0, 25.0, 35.7, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(75.1, 25.0, 39.3, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(34.0, 28.6, 35.7, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(73.3, 28.6, 41.1, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(34.0, 30.4, 35.7, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(73.3, 30.4, 39.3, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(32.2, 32.2, 8.9, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(73.3, 32.2, 8.9, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(32.2, 34.0, 48.3, 7.1)],
-        [NSValue valueWithCGRect:CGRectMake(30.4, 41.1, 50.0, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(30.4, 42.9, 48.3, 5.4)],
-        [NSValue valueWithCGRect:CGRectMake(30.4, 48.3, 7.1, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(28.6, 50.0, 8.9, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(3.6, 51.8, 60.8, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(69.7, 51.8, 39.3, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(3.6, 55.4, 60.8, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(69.7, 55.4, 37.5, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(1.8, 57.2, 62.6, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(67.9, 57.2, 39.3, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(1.8, 59.0, 60.8, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(67.9, 59.0, 39.3, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(1.8, 62.6, 60.8, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(67.9, 62.6, 37.5, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(0.0, 64.3, 7.1, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(25.0, 64.3, 8.9, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(51.8, 64.3, 10.7, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(66.1, 64.3, 8.9, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(0.0, 67.9, 60.8, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(66.1, 67.9, 7.1, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(78.6, 67.9, 26.8, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(0.0, 71.5, 60.8, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(66.1, 71.5, 7.1, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(78.6, 71.5, 25.0, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(0.0, 73.3, 60.8, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(64.3, 73.3, 8.9, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(78.6, 73.3, 25.0, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(0.0, 75.1, 64.3, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(64.3, 75.1, 7.1, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(76.9, 75.1, 26.8, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(0.0, 76.9, 62.6, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(64.3, 76.9, 7.1, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(76.9, 76.9, 26.8, 3.6)],
-        [NSValue valueWithCGRect:CGRectMake(0.0, 80.4, 62.6, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(64.3, 80.4, 7.1, 1.8)],
-        [NSValue valueWithCGRect:CGRectMake(76.9, 80.4, 25.0, 1.8)]
-    ];
-    UIBezierPath *wmPath = [UIBezierPath bezierPath];
-    for (NSValue *v in wmRects) {
-        [wmPath appendPath:[UIBezierPath bezierPathWithRect:v.CGRectValue]];
-    }
-    CAShapeLayer *wmLayer = [CAShapeLayer layer];
-    wmLayer.path = wmPath.CGPath;
-    wmLayer.fillColor = [UIColor colorWithWhite:0 alpha:0.07].CGColor;
-    wmLayer.strokeColor = nil;
-    [watermark.layer addSublayer:wmLayer];
 
     // ===== 顶部：商家头像 + 可编辑名字 =====
     UIView *headerView = [[UIView alloc] init];
