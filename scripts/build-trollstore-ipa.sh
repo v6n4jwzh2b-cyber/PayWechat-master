@@ -76,6 +76,16 @@ if [ "$BUILD_STATUS" -ne 0 ]; then
             echo '```'
         } >> "$GITHUB_STEP_SUMMARY"
     fi
+    # 同时把前 10 条 error 写进 Actions 页面顶部的 Annotations，打开页面就能看到
+    if [ -n "${GITHUB_ACTIONS:-}" ]; then
+        grep -nE "error:|fatal error:" "$BUILD_LOG" | grep -v "^.*xcodebuild: error: " | head -10 | while IFS= read -r line; do
+            msg="${line//%/%25}"
+            msg="${msg//$'\r'/%0D}"
+            msg="${msg//$'\n'/%0A}"
+            msg="${msg//::/:}"
+            echo "::error title=xcodebuild 编译错误::${msg}"
+        done || true
+    fi
     exit "$BUILD_STATUS"
 fi
 
