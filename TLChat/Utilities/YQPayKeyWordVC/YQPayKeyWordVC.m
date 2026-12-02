@@ -91,8 +91,19 @@
 
     // 金额
     UILabel *moneyLabel = [[UILabel alloc] init];
-    moneyLabel.text = [NSString stringWithFormat:@"¥%.2f", self.money];
-    moneyLabel.font = [UIFont systemFontOfSize:32 weight:UIFontWeightBold];
+    // 正版：¥ 细体偏小，数字粗体，二者之间留空隙
+    {
+        UIColor *mc = [UIColor colorWithWhite:0.1 alpha:1];
+        NSMutableAttributedString *as = [[NSMutableAttributedString alloc] init];
+        [as appendAttributedString:[[NSAttributedString alloc] initWithString:@"¥"
+                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:22 weight:UIFontWeightLight],
+                                                                             NSForegroundColorAttributeName:mc,
+                                                                             NSKernAttributeName:@(4)}]];
+        [as appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%.2f", self.money]
+                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:32 weight:UIFontWeightBold],
+                                                                             NSForegroundColorAttributeName:mc}]];
+        moneyLabel.attributedText = as;
+    }
     moneyLabel.textColor = [UIColor colorWithWhite:0.1 alpha:1];
     moneyLabel.textAlignment = NSTextAlignmentCenter;
     [panel addSubview:moneyLabel];
@@ -148,14 +159,15 @@
     coin.text = @"¥";
     coin.textAlignment = NSTextAlignmentCenter;
     coin.textColor = [UIColor whiteColor];
-    coin.font = [UIFont systemFontOfSize:14 weight:UIFontWeightMedium];
-    coin.layer.cornerRadius = 13;
+    coin.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium];
+    coin.layer.cornerRadius = 9;
+    coin.layer.masksToBounds = YES;
     coin.backgroundColor = [UIColor colorWithRed:0.98 green:0.76 blue:0.24 alpha:1];
     [balanceRow addSubview:coin];
     [coin mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(12);
         make.centerY.mas_equalTo(balanceRow);
-        make.width.and.height.mas_equalTo(26);
+        make.width.and.height.mas_equalTo(18);
     }];
 
     UILabel *balanceLabel = [[UILabel alloc] init];
@@ -292,14 +304,18 @@ static UIImage *YQFilledBackspaceImage(void) {
     [zero setTitle:@"0" forState:UIControlStateNormal];
     [zero setTitleColor:[UIColor colorWithWhite:0.1 alpha:1] forState:UIControlStateNormal];
     zero.titleLabel.font = [UIFont systemFontOfSize:24];
+    // 正版：0 键是独立白色圆角块，浮在灰底上
+    zero.backgroundColor = [UIColor whiteColor];
+    zero.layer.cornerRadius = 6;
+    zero.layer.masksToBounds = YES;
     zero.tag = 0;
     [zero addTarget:self action:@selector(p_keyPressed:) forControlEvents:UIControlEventTouchUpInside];
     [keys addSubview:zero];
     [zero mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(130);
-        make.top.mas_equalTo(165);
-        make.width.mas_equalTo(130);
-        make.height.mas_equalTo(55);
+        make.left.mas_equalTo(140);
+        make.top.mas_equalTo(168);
+        make.width.mas_equalTo(110);
+        make.height.mas_equalTo(49);
     }];
 
     UIButton *del = [UIButton buttonWithType:UIButtonTypeCustom];

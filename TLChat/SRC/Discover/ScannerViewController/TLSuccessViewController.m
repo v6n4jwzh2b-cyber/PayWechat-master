@@ -36,7 +36,7 @@
     [checkView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(0);
         make.centerY.mas_equalTo(successRow);
-        make.width.and.height.mas_equalTo(16);
+        make.width.and.height.mas_equalTo(20);
     }];
 
     UIColor *green = [UIColor colorWithRed:0.10196078431372549 green:0.67843137254901964 blue:0.098039215686274508 alpha:1];
@@ -46,7 +46,7 @@
     successLabel.textColor = green;
     [successRow addSubview:successLabel];
     [successLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(checkView.mas_right).mas_offset(8);
+        make.left.mas_equalTo(checkView.mas_right).mas_offset(5);
         make.centerY.mas_equalTo(successRow);
         make.right.mas_equalTo(0);
     }];
@@ -65,9 +65,20 @@
 
     // 金额
     UILabel *moneyLabel = [[UILabel alloc] init];
-    moneyLabel.text = [NSString stringWithFormat:@"¥%@", self.money ?: @"0.00"];
-    moneyLabel.font = [UIFont boldSystemFontOfSize:36];
-    moneyLabel.textColor = [UIColor colorWithWhite:0.10 alpha:1];
+    // 正版：¥ 细体偏小、数字粗体更大，二者之间留空隙
+    {
+        NSString *amount = self.money ?: @"0.00";
+        UIColor *mc = [UIColor colorWithWhite:0.10 alpha:1];
+        NSMutableAttributedString *as = [[NSMutableAttributedString alloc] init];
+        [as appendAttributedString:[[NSAttributedString alloc] initWithString:@"¥"
+                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:24 weight:UIFontWeightLight],
+                                                                             NSForegroundColorAttributeName:mc,
+                                                                             NSKernAttributeName:@(4)}]];
+        [as appendAttributedString:[[NSAttributedString alloc] initWithString:amount
+                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:44 weight:UIFontWeightBold],
+                                                                             NSForegroundColorAttributeName:mc}]];
+        moneyLabel.attributedText = as;
+    }
     moneyLabel.textAlignment = NSTextAlignmentCenter;
     [self.view addSubview:moneyLabel];
     self.moneyLbl = moneyLabel;
