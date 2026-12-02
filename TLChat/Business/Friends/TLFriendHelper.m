@@ -170,7 +170,9 @@ static TLFriendHelper *friendHelper = nil;
     NSMutableArray *texts = [NSMutableArray array];
     for (NSDictionary *line in lines) {
         NSString *prefix = [[line objectForKey:@"from"] isEqualToString:@"me"] ? @"我: " : @"对方: ";
-        [texts addObject:[prefix stringByAppendingString:TLNoNilString([line objectForKey:@"text"])]];
+        id rawText = [line objectForKey:@"text"];
+        NSString *text = [rawText isKindOfClass:[NSString class]] ? rawText : @"";
+        [texts addObject:[prefix stringByAppendingString:text]];
     }
     return [texts componentsJoinedByString:@"\n"];
 }
