@@ -13,7 +13,7 @@
 static NSString * const kTLPayeeNameKey = @"TLPayeeName";
 static NSString * const kTLPayeeAvatarFileName = @"payee-avatar.png";
 
-// 正版「商家收款」头像：绿圆 + 三片波浪遮阳棚的小店 + 小白门，纯代码绘制
+// 正版「商家收款」头像：按用户提供的图标原图逐像素描出（绿圆 + 三片波浪遮阳棚 + 小白门）
 static UIImage *TLPayDefaultPayeeAvatarImage(CGFloat side) {
     UIGraphicsImageRendererFormat *fmt = [UIGraphicsImageRendererFormat defaultFormat];
     fmt.scale = [UIScreen mainScreen].scale;
@@ -24,53 +24,61 @@ static UIImage *TLPayDefaultPayeeAvatarImage(CGFloat side) {
         CGContextScaleCTM(c, side / 42.0, side / 42.0);
         CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
 
-        // 绿色圆底
-        CGContextSetFillColorWithColor(c, [UIColor colorWithRed:24/255.0 green:174/255.0 blue:102/255.0 alpha:1].CGColor);
+        // 绿色圆底 #18AE65
+        CGContextSetFillColorWithColor(c, [UIColor colorWithRed:24/255.0 green:174/255.0 blue:101/255.0 alpha:1].CGColor);
         CGContextFillEllipseInRect(c, CGRectMake(0, 0, 42, 42));
         CGContextSaveGState(c);
         CGContextAddEllipseInRect(c, CGRectMake(0, 0, 42, 42));
         CGContextClip(c);
 
-        // 店铺主体（上圆角矩形，青绿渐变）
-        UIBezierPath *bodyPath = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(6, 13, 30, 32)
+        // 店铺主体：上圆角矩形，薄荷绿竖向渐变
+        UIBezierPath *bodyPath = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(6, 13, 30, 30)
                                                          byRoundingCorners:(UIRectCornerTopLeft | UIRectCornerTopRight)
                                                                cornerRadii:CGSizeMake(5, 5)];
         CGContextSaveGState(c);
         [bodyPath addClip];
-        CGFloat bodyComps[8] = {0x35/255.0, 0xCF/255.0, 0xA9/255.0, 1, 0x72/255.0, 0xF8/255.0, 0xD7/255.0, 1};
+        CGFloat bodyComps[8] = {46/255.0, 205/255.0, 167/255.0, 1, 90/255.0, 238/255.0, 201/255.0, 1};
         CGGradientRef bodyGradient = CGGradientCreateWithColorComponents(cs, bodyComps, NULL, 2);
-        CGContextDrawLinearGradient(c, bodyGradient, CGPointMake(0, 13), CGPointMake(0, 44), 0);
+        CGContextDrawLinearGradient(c, bodyGradient, CGPointMake(0, 20), CGPointMake(0, 42), 0);
         CGGradientRelease(bodyGradient);
+        // 店铺上半部的柔和白光，从 y=20 到 y=30 渐隐（原图此处偏亮）
+        CGFloat glowComps[8] = {1, 1, 1, 0.65, 1, 1, 1, 0};
+        CGGradientRef glow = CGGradientCreateWithColorComponents(cs, glowComps, NULL, 2);
+        CGContextDrawLinearGradient(c, glow, CGPointMake(0, 20), CGPointMake(0, 30), 0);
+        CGGradientRelease(glow);
         CGContextRestoreGState(c);
 
-        // 遮阳棚：顶部横条 + 左右两片 + 中间略大的一片，整体白→薄荷绿渐变
-        UIBezierPath *awning = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(6, 12.5, 30, 7.5)
+        // 遮阳棚外层：顶部横条 + 左右两片短波浪，白→薄荷绿渐变
+        UIBezierPath *awning = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(10, 14.5, 22, 5.5)
                                                           byRoundingCorners:(UIRectCornerTopLeft | UIRectCornerTopRight)
-                                                                cornerRadii:CGSizeMake(5, 5)];
-        [awning appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(6, 15, 10, 10)]];
-        [awning appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(26, 15, 10, 10)]];
-        [awning appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(15, 15, 12, 12)]];
+                                                                cornerRadii:CGSizeMake(4, 4)];
+        [awning appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(10, 14, 6, 6)]];
+        [awning appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(26, 14, 6, 6)]];
         CGContextSaveGState(c);
         [awning addClip];
-        CGFloat awnComps[8] = {1, 1, 1, 1, 0xA4/255.0, 0xEE/255.0, 0xDA/255.0, 1};
+        CGFloat awnComps[8] = {1, 1, 1, 1, 195/255.0, 234/255.0, 218/255.0, 1};
         CGGradientRef awnGradient = CGGradientCreateWithColorComponents(cs, awnComps, NULL, 2);
-        CGContextDrawLinearGradient(c, awnGradient, CGPointMake(0, 12.5), CGPointMake(0, 27), 0);
+        CGContextDrawLinearGradient(c, awnGradient, CGPointMake(0, 14.5), CGPointMake(0, 20), 0);
         CGGradientRelease(awnGradient);
         CGContextRestoreGState(c);
-        // 遮阳棚各片之间的浅色分隔线
-        CGContextSetStrokeColorWithColor(c, [UIColor colorWithWhite:1 alpha:0.35].CGColor);
-        CGContextSetLineWidth(c, 0.5);
-        for (NSValue *v in @[[NSValue valueWithCGRect:CGRectMake(6, 15, 10, 10)],
-                             [NSValue valueWithCGRect:CGRectMake(26, 15, 10, 10)],
-                             [NSValue valueWithCGRect:CGRectMake(15, 15, 12, 12)]]) {
-            CGContextStrokeEllipseInRect(c, v.CGRectValue);
-        }
 
-        // 小白门 + 柔光
-        UIBezierPath *halo = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(17, 31, 8, 11.5) cornerRadius:3.5];
-        CGContextSetFillColorWithColor(c, [UIColor colorWithWhite:1 alpha:0.18].CGColor);
+        // 中间那片更长、略低的波浪（直边 + 半圆下缘，白色渐变），下缘到 y=29
+        UIBezierPath *center = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(15, 15, 12, 14)
+                                                        byRoundingCorners:(UIRectCornerBottomLeft | UIRectCornerBottomRight)
+                                                              cornerRadii:CGSizeMake(6, 6)];
+        CGContextSaveGState(c);
+        [center addClip];
+        CGFloat centerComps[8] = {1, 1, 1, 1, 210/255.0, 235/255.0, 240/255.0, 1};
+        CGGradientRef centerGradient = CGGradientCreateWithColorComponents(cs, centerComps, NULL, 2);
+        CGContextDrawLinearGradient(c, centerGradient, CGPointMake(0, 15), CGPointMake(0, 29), 0);
+        CGGradientRelease(centerGradient);
+        CGContextRestoreGState(c);
+
+        // 小白门 + 淡光晕
+        UIBezierPath *halo = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(19.5, 35, 4, 6.5) cornerRadius:2];
+        CGContextSetFillColorWithColor(c, [UIColor colorWithWhite:1 alpha:0.5].CGColor);
         [halo fill];
-        UIBezierPath *door = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(19, 32.5, 4, 8.5) cornerRadius:1.5];
+        UIBezierPath *door = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(20.5, 36.5, 3, 5.5) cornerRadius:1.2];
         CGContextSetFillColorWithColor(c, [UIColor whiteColor].CGColor);
         [door fill];
 
