@@ -21,24 +21,34 @@
     }
     self.view.backgroundColor = [UIColor whiteColor];
 
-    // 绿色勾（纯图标，不带文字，避免出现两次“支付成功”）
-    UIImageView *checkView = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"paySuccessCheck"]];
-    checkView.contentMode = UIViewContentModeScaleAspectFit;
-    [self.view addSubview:checkView];
-    [checkView mas_makeConstraints:^(MASConstraintMaker *make) {
+    // 正版：绿色小图标 + “支付成功”同一行，整体居中
+    UIView *successRow = [[UIView alloc] init];
+    [self.view addSubview:successRow];
+    [successRow mas_makeConstraints:^(MASConstraintMaker *make) {
         make.centerX.mas_equalTo(self.view);
-        make.top.mas_equalTo(100);
-        make.width.and.height.mas_equalTo(60);
+        make.top.mas_equalTo(65);
+        make.height.mas_equalTo(20);
     }];
 
+    UIImageView *checkView = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"paySuccessCheck"]];
+    checkView.contentMode = UIViewContentModeScaleAspectFit;
+    [successRow addSubview:checkView];
+    [checkView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(0);
+        make.centerY.mas_equalTo(successRow);
+        make.width.and.height.mas_equalTo(16);
+    }];
+
+    UIColor *green = [UIColor colorWithRed:0.10196078431372549 green:0.67843137254901964 blue:0.098039215686274508 alpha:1];
     UILabel *successLabel = [[UILabel alloc] init];
     successLabel.text = @"支付成功";
-    successLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
-    successLabel.textColor = [UIColor colorWithRed:0.10196078431372549 green:0.67843137254901964 blue:0.098039215686274508 alpha:1];
-    [self.view addSubview:successLabel];
+    successLabel.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium];
+    successLabel.textColor = green;
+    [successRow addSubview:successLabel];
     [successLabel mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.centerX.mas_equalTo(self.view);
-        make.top.mas_equalTo(checkView.mas_bottom).mas_offset(2);
+        make.left.mas_equalTo(checkView.mas_right).mas_offset(8);
+        make.centerY.mas_equalTo(successRow);
+        make.right.mas_equalTo(0);
     }];
 
     // 商家名
@@ -50,20 +60,20 @@
     [self.view addSubview:nameLabel];
     [nameLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.and.right.mas_equalTo(self.view);
-        make.top.mas_equalTo(successLabel.mas_bottom).mas_offset(44);
+        make.top.mas_equalTo(155);
     }];
 
     // 金额
     UILabel *moneyLabel = [[UILabel alloc] init];
     moneyLabel.text = [NSString stringWithFormat:@"¥%@", self.money ?: @"0.00"];
-    moneyLabel.font = [UIFont systemFontOfSize:40 weight:UIFontWeightMedium];
-    moneyLabel.textColor = [UIColor colorWithWhite:0.11 alpha:1];
+    moneyLabel.font = [UIFont boldSystemFontOfSize:36];
+    moneyLabel.textColor = [UIColor colorWithWhite:0.10 alpha:1];
     moneyLabel.textAlignment = NSTextAlignmentCenter;
     [self.view addSubview:moneyLabel];
     self.moneyLbl = moneyLabel;
     [moneyLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.and.right.mas_equalTo(self.view);
-        make.top.mas_equalTo(nameLabel.mas_bottom).mas_offset(8);
+        make.top.mas_equalTo(nameLabel.mas_bottom).mas_offset(21);
     }];
 
     // 返回商家按钮
@@ -71,15 +81,15 @@
     [okBtn setTitle:@"返回商家" forState:UIControlStateNormal];
     [okBtn setTitleColor:[UIColor colorWithWhite:0.2 alpha:1] forState:UIControlStateNormal];
     okBtn.titleLabel.font = [UIFont systemFontOfSize:16];
-    okBtn.backgroundColor = [UIColor colorWithRed:0.94509803921568625 green:0.94509803921568625 blue:0.95686274509803915 alpha:1];
-    okBtn.layer.cornerRadius = 6;
+    okBtn.backgroundColor = [UIColor colorWithRed:242/255.0 green:242/255.0 blue:242/255.0 alpha:1];
+    okBtn.layer.cornerRadius = 8;
     [okBtn addTarget:self action:@selector(okAction:) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:okBtn];
     [okBtn mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(24);
-        make.right.mas_equalTo(-24);
-        make.bottom.mas_equalTo(-90);
-        make.height.mas_equalTo(46);
+        make.centerX.mas_equalTo(self.view);
+        make.bottom.mas_equalTo(-131);
+        make.width.mas_equalTo(183);
+        make.height.mas_equalTo(47);
     }];
 }
 

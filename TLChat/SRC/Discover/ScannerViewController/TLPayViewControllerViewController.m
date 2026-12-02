@@ -49,6 +49,7 @@ static UIImage *TLPayBackspaceImage(void) {
 @property (nonatomic, strong) UITextField *remarkField;
 @property (nonatomic, strong) UILabel *amountLabel;
 @property (nonatomic, strong) UILabel *paidHintLabel;
+@property (nonatomic, strong) UIView *hintBar;
 @property (nonatomic, strong) NSMutableString *amountText;
 @property (nonatomic, strong) UIView *keypadView;
 @property (nonatomic, strong) UIView *cursorView;
@@ -94,7 +95,7 @@ static UIImage *TLPayBackspaceImage(void) {
 
 // 正版付款键激活色
 - (UIColor *)pPayGreen {
-    return [UIColor colorWithRed:109/255.0 green:196/255.0 blue:151/255.0 alpha:1];
+    return [UIColor colorWithRed:24/255.0 green:174/255.0 blue:102/255.0 alpha:1];
 }
 
 - (UIColor *)p_textColor {
@@ -131,13 +132,13 @@ static UIImage *TLPayBackspaceImage(void) {
 
     UILabel *navTitle = [[UILabel alloc] init];
     navTitle.text = @"向商家付款";
-    navTitle.font = [UIFont systemFontOfSize:17 weight:UIFontWeightMedium];
+    navTitle.font = [UIFont systemFontOfSize:16 weight:UIFontWeightMedium];
     navTitle.textColor = [UIColor blackColor];
     navTitle.textAlignment = NSTextAlignmentCenter;
     [navBar addSubview:navTitle];
     [navTitle mas_makeConstraints:^(MASConstraintMaker *make) {
         make.centerX.mas_equalTo(navBar);
-        make.bottom.mas_equalTo(-12);
+        make.bottom.mas_equalTo(-11);
     }];
 
     // 右上角小程序胶囊：「•••」| 「◉」，点 ◉ 关闭页面
@@ -243,7 +244,7 @@ static UIImage *TLPayBackspaceImage(void) {
     if (@available(iOS 11.0, *)) {
         bottomInset = window.safeAreaInsets.bottom;
     }
-    CGFloat keypadHeight = 237 + (bottomInset > 0 ? bottomInset - 7 : 10);
+    CGFloat keypadHeight = 238 + (bottomInset > 0 ? bottomInset - 7 : 10);
     UIView *keypadView = [[UIView alloc] init];
     keypadView.backgroundColor = [UIColor colorWithRed:232/255.0 green:232/255.0 blue:232/255.0 alpha:1];
     [self.view addSubview:keypadView];
@@ -288,12 +289,12 @@ static UIImage *TLPayBackspaceImage(void) {
 
     UILabel *yenLabel = [[UILabel alloc] init];
     yenLabel.text = @"¥";
-    yenLabel.font = [UIFont systemFontOfSize:21 weight:UIFontWeightBold];
+    yenLabel.font = [UIFont systemFontOfSize:20 weight:UIFontWeightBold];
     yenLabel.textColor = [UIColor blackColor];
     [amountCard addSubview:yenLabel];
     [yenLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(16);
-        make.top.mas_equalTo(60);
+        make.top.mas_equalTo(61);
     }];
 
     UIView *cursorView = [[UIView alloc] init];
@@ -302,14 +303,14 @@ static UIImage *TLPayBackspaceImage(void) {
     self.cursorView = cursorView;
 
     UILabel *amountLabel = [[UILabel alloc] init];
-    amountLabel.font = [UIFont systemFontOfSize:36];
+    amountLabel.font = [UIFont boldSystemFontOfSize:36];
     amountLabel.text = @"请输入";
     amountLabel.textColor = [UIColor colorWithRed:193/255.0 green:193/255.0 blue:191/255.0 alpha:1];
     [amountCard addSubview:amountLabel];
     self.amountLabel = amountLabel;
     [amountLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(42);
-        make.top.mas_equalTo(58);
+        make.top.mas_equalTo(56);
         make.height.mas_equalTo(41);
         make.right.mas_lessThanOrEqualTo(amountCard.mas_right).mas_offset(-16);
     }];
@@ -332,13 +333,13 @@ static UIImage *TLPayBackspaceImage(void) {
     remarkTitle.textColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.07 alpha:1];
     [remarkCard addSubview:remarkTitle];
     [remarkTitle mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(12);
+        make.left.mas_equalTo(11);
         make.centerY.mas_equalTo(remarkCard);
     }];
 
     UITextField *remarkField = [[UITextField alloc] init];
     remarkField.placeholder = @"添加备注信息";
-    remarkField.font = [UIFont systemFontOfSize:14];
+    remarkField.font = [UIFont systemFontOfSize:15];
     remarkField.textColor = [UIColor colorWithRed:0.2 green:0.2 blue:0.2 alpha:1];
     remarkField.textAlignment = NSTextAlignmentRight;
     remarkField.borderStyle = UITextBorderStyleNone;
@@ -351,9 +352,19 @@ static UIImage *TLPayBackspaceImage(void) {
         make.centerY.mas_equalTo(remarkCard);
     }];
 
+    UIView *hintBar = [[UIView alloc] init];
+    hintBar.backgroundColor = [UIColor colorWithRed:232/255.0 green:232/255.0 blue:232/255.0 alpha:1];
+    hintBar.hidden = YES;
+    [contentView addSubview:hintBar];
+    self.hintBar = hintBar;
+    [hintBar mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.and.right.and.bottom.mas_equalTo(contentView);
+        make.height.mas_equalTo(36);
+    }];
+
     UILabel *paidHintLabel = [[UILabel alloc] init];
     paidHintLabel.text = @"实付金额：¥0";
-    paidHintLabel.font = [UIFont systemFontOfSize:12];
+    paidHintLabel.font = [UIFont systemFontOfSize:14];
     paidHintLabel.textColor = [UIColor colorWithRed:0.45 green:0.45 blue:0.45 alpha:1];
     paidHintLabel.textAlignment = NSTextAlignmentRight;
     paidHintLabel.hidden = YES;
@@ -361,7 +372,7 @@ static UIImage *TLPayBackspaceImage(void) {
     self.paidHintLabel = paidHintLabel;
     [paidHintLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.right.mas_equalTo(-16);
-        make.bottom.mas_equalTo(contentView.mas_bottom).mas_offset(-8);
+        make.top.mas_equalTo(contentView.mas_bottom).mas_offset(-28);
     }];
 }
 
@@ -373,9 +384,9 @@ static UIImage *TLPayBackspaceImage(void) {
         left = 42 + ceil(textWidth) + 2;
     }
     [self.cursorView mas_remakeConstraints:^(MASConstraintMaker *make) {
-        make.top.mas_equalTo(62);
+        make.top.mas_equalTo(63);
         make.width.mas_equalTo(2);
-        make.height.mas_equalTo(37);
+        make.height.mas_equalTo(35);
         self.cursorLeftConstraint = make.left.mas_equalTo(left);
     }];
 }
@@ -467,8 +478,9 @@ static UIImage *TLPayBackspaceImage(void) {
     self.payBtn.enabled = active;
     self.payBtn.backgroundColor = active
         ? [self pPayGreen]
-        : [UIColor colorWithRed:0.8392156863 green:0.9137254902 blue:0.8705882353 alpha:1];
+        : [UIColor colorWithRed:109/255.0 green:196/255.0 blue:151/255.0 alpha:1];
 
+    self.hintBar.hidden = !active;
     self.paidHintLabel.hidden = !active;
     if (active) {
         self.paidHintLabel.text = [NSString stringWithFormat:@"实付金额：¥%@", self.amountText];

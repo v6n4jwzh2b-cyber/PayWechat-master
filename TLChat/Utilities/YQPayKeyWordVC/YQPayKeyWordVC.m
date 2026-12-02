@@ -61,7 +61,7 @@
     self.panelView = panel;
     [panel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.and.right.and.bottom.mas_equalTo(self.view);
-        make.height.mas_equalTo(540);
+        make.height.mas_equalTo(607);
     }];
 
     // 关闭按钮
@@ -86,19 +86,19 @@
     [panel addSubview:nameLabel];
     [nameLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.and.right.mas_equalTo(panel);
-        make.top.mas_equalTo(66);
+        make.top.mas_equalTo(73);
     }];
 
     // 金额
     UILabel *moneyLabel = [[UILabel alloc] init];
     moneyLabel.text = [NSString stringWithFormat:@"¥%.2f", self.money];
-    moneyLabel.font = [UIFont systemFontOfSize:32 weight:UIFontWeightMedium];
+    moneyLabel.font = [UIFont systemFontOfSize:32 weight:UIFontWeightBold];
     moneyLabel.textColor = [UIColor colorWithWhite:0.1 alpha:1];
     moneyLabel.textAlignment = NSTextAlignmentCenter;
     [panel addSubview:moneyLabel];
     [moneyLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.and.right.mas_equalTo(panel);
-        make.top.mas_equalTo(nameLabel.mas_bottom).mas_offset(8);
+        make.top.mas_equalTo(nameLabel.mas_bottom).mas_offset(14);
     }];
 
     // 分隔线
@@ -107,25 +107,25 @@
     [panel addSubview:line1];
     [line1 mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.and.right.mas_equalTo(panel);
-        make.top.mas_equalTo(moneyLabel.mas_bottom).mas_offset(20);
+        make.top.mas_equalTo(moneyLabel.mas_bottom).mas_offset(28);
         make.height.mas_equalTo(0.6);
     }];
 
     // 付款方式标题 + 更改
     UILabel *methodTitle = [[UILabel alloc] init];
     methodTitle.text = @"付款方式";
-    methodTitle.font = [UIFont systemFontOfSize:14];
+    methodTitle.font = [UIFont systemFontOfSize:12];
     methodTitle.textColor = [UIColor colorWithWhite:0.55 alpha:1];
     [panel addSubview:methodTitle];
     [methodTitle mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(20);
-        make.top.mas_equalTo(line1.mas_bottom).mas_offset(14);
+        make.top.mas_equalTo(line1.mas_bottom).mas_offset(26);
     }];
 
     UILabel *changeLabel = [[UILabel alloc] init];
-    changeLabel.text = @"更改";
-    changeLabel.font = [UIFont systemFontOfSize:14];
-    changeLabel.textColor = [UIColor colorWithRed:0.23 green:0.48 blue:0.86 alpha:1];
+    changeLabel.text = @"更改⌄";
+    changeLabel.font = [UIFont systemFontOfSize:12];
+    changeLabel.textColor = [UIColor colorWithWhite:0.55 alpha:1];
     [panel addSubview:changeLabel];
     [changeLabel mas_makeConstraints:^(MASConstraintMaker *make) {
         make.right.mas_equalTo(-20);
@@ -134,24 +134,23 @@
 
     // 零钱行
     UIView *balanceRow = [[UIView alloc] init];
-    balanceRow.backgroundColor = [UIColor colorWithRed:1.0 green:0.98 blue:0.90 alpha:1];
-    balanceRow.layer.cornerRadius = 6;
+    balanceRow.backgroundColor = [UIColor colorWithRed:254/255.0 green:249/255.0 blue:232/255.0 alpha:1];
+    balanceRow.layer.cornerRadius = 4;
     [panel addSubview:balanceRow];
     [balanceRow mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(20);
         make.right.mas_equalTo(-20);
-        make.top.mas_equalTo(methodTitle.mas_bottom).mas_offset(12);
-        make.height.mas_equalTo(46);
+        make.top.mas_equalTo(methodTitle.mas_bottom).mas_offset(8);
+        make.height.mas_equalTo(55);
     }];
 
     UILabel *coin = [[UILabel alloc] init];
     coin.text = @"¥";
     coin.textAlignment = NSTextAlignmentCenter;
-    coin.textColor = [UIColor colorWithRed:0.95 green:0.72 blue:0.20 alpha:1];
-    coin.font = [UIFont systemFontOfSize:18 weight:UIFontWeightMedium];
+    coin.textColor = [UIColor whiteColor];
+    coin.font = [UIFont systemFontOfSize:14 weight:UIFontWeightMedium];
     coin.layer.cornerRadius = 13;
-    coin.layer.borderColor = [UIColor colorWithRed:0.95 green:0.72 blue:0.20 alpha:1].CGColor;
-    coin.layer.borderWidth = 1;
+    coin.backgroundColor = [UIColor colorWithRed:0.98 green:0.76 blue:0.24 alpha:1];
     [balanceRow addSubview:coin];
     [coin mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(12);
@@ -183,17 +182,17 @@
     WCLPassWordView *passWord = [[WCLPassWordView alloc] init];
     passWord.backgroundColor = [UIColor whiteColor];
     passWord.passWordNum = 6;
-    passWord.squareWidth = 44;
+    passWord.squareWidth = 40;
     passWord.pointRadius = 5;
-    passWord.rectColor = [UIColor colorWithWhite:0.90 alpha:1];
+    passWord.rectColor = [UIColor colorWithRed:243/255.0 green:243/255.0 blue:243/255.0 alpha:1];
     passWord.pointColor = [UIColor colorWithWhite:0.15 alpha:1];
     passWord.delegate = self;
     [panel addSubview:passWord];
     self.passWord = passWord;
     [passWord mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.and.right.mas_equalTo(panel);
-        make.top.mas_equalTo(balanceRow.mas_bottom).mas_offset(16);
-        make.height.mas_equalTo(56);
+        make.top.mas_equalTo(balanceRow.mas_bottom).mas_offset(25);
+        make.height.mas_equalTo(40);
     }];
 
     // 自定义数字键盘
@@ -204,38 +203,116 @@
     return [UIColor colorWithRed:0.10196078431372549 green:0.67843137254901964 blue:0.098039215686274508 alpha:1];
 }
 
+// 正版密码键盘的实心退格图标
+static UIImage *YQFilledBackspaceImage(void) {
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(28, 20)];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *ctx) {
+        CGContextRef c = ctx.CGContext;
+        UIBezierPath *shape = [UIBezierPath bezierPath];
+        [shape moveToPoint:CGPointMake(9, 1)];
+        [shape addLineToPoint:CGPointMake(27, 1)];
+        [shape addLineToPoint:CGPointMake(27, 19)];
+        [shape addLineToPoint:CGPointMake(9, 19)];
+        [shape addLineToPoint:CGPointMake(1, 10)];
+        [shape closePath];
+        [[UIColor blackColor] setFill];
+        [shape fill];
+        UIBezierPath *cross = [UIBezierPath bezierPath];
+        [cross moveToPoint:CGPointMake(14, 6)];
+        [cross addLineToPoint:CGPointMake(21, 14)];
+        [cross moveToPoint:CGPointMake(21, 6)];
+        [cross addLineToPoint:CGPointMake(14, 14)];
+        [[UIColor whiteColor] setStroke];
+        cross.lineWidth = 1.8;
+        cross.lineCapStyle = kCGLineCapRound;
+        [cross stroke];
+    }];
+}
+
 - (void)p_buildKeypadInView:(UIView *)panel below:(WCLPassWordView *)passWord {
-    CGFloat keyH = 50;
-    UIView *keysContainer = [[UIView alloc] init];
-    [panel addSubview:keysContainer];
-    [keysContainer mas_makeConstraints:^(MASConstraintMaker *make) {
+    UIView *keys = [[UIView alloc] init];
+    [panel addSubview:keys];
+    [keys mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.and.right.and.bottom.mas_equalTo(panel);
-        make.top.mas_equalTo(passWord.mas_bottom).mas_offset(10);
+        make.top.mas_equalTo(passWord.mas_bottom).mas_offset(24);
     }];
 
-    NSArray *titles = @[@"1",@"2",@"3",@"4",@"5",@"6",@"7",@"8",@"9",@"",@"0",@"⌫"];
-    for (NSInteger i = 0; i < titles.count; i++) {
-        NSInteger col = i % 3;
-        NSInteger row = i / 3;
-        UIButton *btn = [UIButton buttonWithType:UIButtonTypeCustom];
-        NSString *title = titles[i];
-        [btn setTitle:title forState:UIControlStateNormal];
-        [btn setTitleColor:[UIColor colorWithWhite:0.13 alpha:1] forState:UIControlStateNormal];
-        btn.titleLabel.font = [UIFont systemFontOfSize:22 weight:UIFontWeightLight];
-        if (i == 11) {
-            btn.tag = 100;
-        } else if (title.length > 0) {
-            btn.tag = [title integerValue];
-        }
-        [btn addTarget:self action:@selector(p_keyPressed:) forControlEvents:UIControlEventTouchUpInside];
-        [keysContainer addSubview:btn];
-        [btn mas_makeConstraints:^(MASConstraintMaker *make) {
-            make.left.mas_equalTo(col * ([UIScreen mainScreen].bounds.size.width / 3));
-            make.top.mas_equalTo(row * keyH);
-            make.width.mas_equalTo([UIScreen mainScreen].bounds.size.width / 3);
-            make.height.mas_equalTo(keyH);
+    // 最后一行是灰色底（0 与退格键）
+    UIView *gray = [[UIView alloc] init];
+    gray.backgroundColor = [UIColor colorWithRed:237/255.0 green:237/255.0 blue:237/255.0 alpha:1];
+    [keys addSubview:gray];
+    [gray mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.and.right.and.bottom.mas_equalTo(keys);
+        make.height.mas_equalTo(89);
+    }];
+
+    UIColor *grid = [UIColor colorWithRed:229/255.0 green:229/255.0 blue:229/255.0 alpha:1];
+    // 竖线（贯穿白色区和灰色区）
+    for (NSInteger i = 1; i <= 2; i++) {
+        UIView *line = [[UIView alloc] init];
+        line.backgroundColor = grid;
+        [keys addSubview:line];
+        [line mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.left.mas_equalTo(i * 130);
+            make.top.mas_equalTo(keys);
+            make.width.mas_equalTo(0.6);
+            make.height.mas_equalTo(220);
         }];
     }
+    // 横线（前三行底边）
+    for (NSInteger i = 0; i <= 3; i++) {
+        UIView *line = [[UIView alloc] init];
+        line.backgroundColor = grid;
+        [keys addSubview:line];
+        [line mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.left.and.right.mas_equalTo(keys);
+            make.top.mas_equalTo(i * 55);
+            make.height.mas_equalTo(0.6);
+        }];
+    }
+
+    NSArray *titles = @[@"1",@"2",@"3",@"4",@"5",@"6",@"7",@"8",@"9"];
+    for (NSInteger i = 0; i < titles.count; i++) {
+        UIButton *btn = [UIButton buttonWithType:UIButtonTypeCustom];
+        [btn setTitle:titles[i] forState:UIControlStateNormal];
+        [btn setTitleColor:[UIColor colorWithWhite:0.1 alpha:1] forState:UIControlStateNormal];
+        btn.titleLabel.font = [UIFont systemFontOfSize:24];
+        btn.tag = [titles[i] integerValue];
+        [btn addTarget:self action:@selector(p_keyPressed:) forControlEvents:UIControlEventTouchUpInside];
+        [keys addSubview:btn];
+        [btn mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.left.mas_equalTo((i % 3) * 130);
+            make.top.mas_equalTo((i / 3) * 55);
+            make.width.mas_equalTo(130);
+            make.height.mas_equalTo(55);
+        }];
+    }
+
+    UIButton *zero = [UIButton buttonWithType:UIButtonTypeCustom];
+    [zero setTitle:@"0" forState:UIControlStateNormal];
+    [zero setTitleColor:[UIColor colorWithWhite:0.1 alpha:1] forState:UIControlStateNormal];
+    zero.titleLabel.font = [UIFont systemFontOfSize:24];
+    zero.tag = 0;
+    [zero addTarget:self action:@selector(p_keyPressed:) forControlEvents:UIControlEventTouchUpInside];
+    [keys addSubview:zero];
+    [zero mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(130);
+        make.top.mas_equalTo(165);
+        make.width.mas_equalTo(130);
+        make.height.mas_equalTo(55);
+    }];
+
+    UIButton *del = [UIButton buttonWithType:UIButtonTypeCustom];
+    [del setImage:YQFilledBackspaceImage() forState:UIControlStateNormal];
+    del.tag = 100;
+    [del addTarget:self action:@selector(p_keyPressed:) forControlEvents:UIControlEventTouchUpInside];
+    [keys addSubview:del];
+    [del mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.mas_equalTo(260);
+        make.top.mas_equalTo(165);
+        make.width.mas_equalTo(130);
+        make.height.mas_equalTo(55);
+    }];
 }
 
 - (void)p_keyPressed:(UIButton *)btn {
@@ -264,7 +341,7 @@
 - (void)show {
     [self.view layoutIfNeeded];
     CGAffineTransform target = self.panelView.transform;
-    self.panelView.transform = CGAffineTransformMakeTranslation(0, 540);
+    self.panelView.transform = CGAffineTransformMakeTranslation(0, 607);
     [UIView animateWithDuration:0.25 animations:^{
         self.maskView.alpha = 1;
         self.panelView.transform = target;
@@ -274,7 +351,7 @@
 - (IBAction)disMissAction:(id)sender {
     [UIView animateWithDuration:0.2 animations:^{
         self.maskView.alpha = 0;
-        self.panelView.transform = CGAffineTransformMakeTranslation(0, 540);
+        self.panelView.transform = CGAffineTransformMakeTranslation(0, 607);
     } completion:^(BOOL finished) {
         [self.view removeFromSuperview];
         [self removeFromParentViewController];
@@ -285,7 +362,7 @@
 - (void)passWordCompleteInput:(WCLPassWordView *)passWord {
     [UIView animateWithDuration:0.2 animations:^{
         self.maskView.alpha = 0;
-        self.panelView.transform = CGAffineTransformMakeTranslation(0, 540);
+        self.panelView.transform = CGAffineTransformMakeTranslation(0, 607);
     } completion:^(BOOL finished) {
         [self.view removeFromSuperview];
         [self removeFromParentViewController];

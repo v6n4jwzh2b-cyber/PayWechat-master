@@ -136,28 +136,25 @@ static NSString  * const MONEYNUMBERS = @"0123456789";
 - (void)drawRect:(CGRect)rect {
     CGFloat height = rect.size.height;
     CGFloat width = rect.size.width;
-    CGFloat x = (width - self.squareWidth*self.passWordNum)/2.0;
-    CGFloat y = (height - self.squareWidth)/2.0;
+    CGFloat gap = 8;
+    CGFloat total = self.squareWidth * self.passWordNum + gap * (self.passWordNum - 1);
+    CGFloat x0 = (width - total) / 2.0;
+    CGFloat y = (height - self.squareWidth) / 2.0;
     CGContextRef context = UIGraphicsGetCurrentContext();
-    //画外框
-    CGContextAddRect(context, CGRectMake( x, y, self.squareWidth*self.passWordNum, self.squareWidth));
-    CGContextSetLineWidth(context, 1);
-    CGContextSetStrokeColorWithColor(context, self.rectColor.CGColor);
-    CGContextSetFillColorWithColor(context, [UIColor whiteColor].CGColor);
-    //画竖条
-    for (int i = 1; i <= self.passWordNum; i++) {
-        CGContextMoveToPoint(context, x+i*self.squareWidth, y);
-        CGContextAddLineToPoint(context, x+i*self.squareWidth, y+self.squareWidth);
-         CGContextClosePath(context);
+    // 6 个独立的浅灰圆角块
+    for (NSUInteger i = 0; i < self.passWordNum; i++) {
+        CGRect box = CGRectMake(x0 + i * (self.squareWidth + gap), y, self.squareWidth, self.squareWidth);
+        UIBezierPath *path = [UIBezierPath bezierPathWithRoundedRect:box cornerRadius:3];
+        [self.rectColor setFill];
+        [path fill];
     }
-    CGContextDrawPath(context, kCGPathFillStroke);
+    // 已输入的黑点
     CGContextSetFillColorWithColor(context, self.pointColor.CGColor);
-    //画黑点
-    for (int i = 1; i <= self.textStore.length; i++) {
-        CGContextAddArc(context,  x+i*self.squareWidth - self.squareWidth/2.0, y+self.squareWidth/2, self.pointRadius, 0, M_PI*2, YES);
+    for (NSUInteger i = 1; i <= self.textStore.length; i++) {
+        CGFloat cx = x0 + (i - 1) * (self.squareWidth + gap) + self.squareWidth / 2.0;
+        CGContextAddArc(context, cx, y + self.squareWidth / 2.0, self.pointRadius, 0, M_PI * 2, YES);
         CGContextDrawPath(context, kCGPathFill);
     }
 }
-
 
 @end
