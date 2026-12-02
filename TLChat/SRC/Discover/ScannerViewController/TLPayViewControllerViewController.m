@@ -303,7 +303,7 @@ static UIImage *TLPayBackspaceImage(void) {
     self.cursorView = cursorView;
 
     UILabel *amountLabel = [[UILabel alloc] init];
-    amountLabel.font = [UIFont boldSystemFontOfSize:36];
+    amountLabel.font = [UIFont systemFontOfSize:38];
     amountLabel.text = @"请输入";
     amountLabel.textColor = [UIColor colorWithRed:193/255.0 green:193/255.0 blue:191/255.0 alpha:1];
     [amountCard addSubview:amountLabel];
@@ -511,8 +511,10 @@ static UIImage *TLPayBackspaceImage(void) {
         }
         [self.amountText appendString:@"."];
     }
-    self.amountLabel.text = self.amountText.length > 0 ? self.amountText : @"请输入";
-    self.amountLabel.textColor = self.amountText.length > 0
+    BOOL hasAmount = self.amountText.length > 0;
+    self.amountLabel.text = hasAmount ? self.amountText : @"请输入";
+    self.amountLabel.font = hasAmount ? [UIFont boldSystemFontOfSize:36] : [UIFont systemFontOfSize:38];
+    self.amountLabel.textColor = hasAmount
         ? [UIColor colorWithRed:0.07 green:0.07 blue:0.07 alpha:1]
         : [UIColor colorWithRed:193/255.0 green:193/255.0 blue:191/255.0 alpha:1];
     [self p_layoutCursor];
