@@ -33,7 +33,7 @@ static UIImage *TLPayDefaultPayeeAvatarImage(CGFloat side) {
 
         // 店铺主体（上圆角矩形，青绿渐变）
         UIBezierPath *bodyPath = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(6, 13, 30, 32)
-                                                         byRoundingCorners:(UIRectCornerTopLeft | URectCornerTopRight)
+                                                         byRoundingCorners:(UIRectCornerTopLeft | UIRectCornerTopRight)
                                                                cornerRadii:CGSizeMake(5, 5)];
         CGContextSaveGState(c);
         [bodyPath addClip];
@@ -45,7 +45,7 @@ static UIImage *TLPayDefaultPayeeAvatarImage(CGFloat side) {
 
         // 遮阳棚：顶部横条 + 左右两片 + 中间略大的一片，整体白→薄荷绿渐变
         UIBezierPath *awning = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(6, 12.5, 30, 7.5)
-                                                          byRoundingCorners:(UIRectCornerTopLeft | URectCornerTopRight)
+                                                          byRoundingCorners:(UIRectCornerTopLeft | UIRectCornerTopRight)
                                                                 cornerRadii:CGSizeMake(5, 5)];
         [awning appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(6, 15, 10, 10)]];
         [awning appendPath:[UIBezierPath bezierPathWithOvalInRect:CGRectMake(26, 15, 10, 10)]];
@@ -97,7 +97,7 @@ static UIImage *TLPayBackspaceImage(void) {
         [shape closePath];
         [ink setStroke];
         shape.lineWidth = 1.8;
-        shape.lineJoin = kCGLineJoinRound;
+        CGContextSetLineJoin(c, kCGLineJoinRound);
         [shape stroke];
         UIBezierPath *cross = [UIBezierPath bezierPath];
         [cross moveToPoint:CGPointMake(14.5, 7.5)];
