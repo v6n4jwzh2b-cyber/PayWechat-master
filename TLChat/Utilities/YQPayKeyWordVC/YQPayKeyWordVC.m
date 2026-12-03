@@ -87,6 +87,8 @@
     passWord.passWordNum = 6;
     passWord.squareWidth = 40;
     passWord.pointRadius = 5;
+    passWord.opaque = NO;              // 否则 clearColor 区域会被系统填成黑底
+    passWord.backgroundColor = [UIColor clearColor];
     passWord.rectColor = [UIColor clearColor];
     passWord.pointColor = [UIColor colorWithWhite:0.15 alpha:1];
     passWord.delegate = self;
