@@ -14,8 +14,21 @@
 {
     [super viewDidLoad];
 
-    [self.tabBar setBackgroundColor:[UIColor colorGrayBG]];
-    [self.tabBar setTintColor:[UIColor colorGreenDefault]];
+    UIColor *tabBG = TLColor(244.0, 244.0, 244.0, 1.0);
+    UIColor *tabGreen = TLColor(0.0, 198.0, 100.0, 1.0);
+    UIColor *tabNormal = TLColor(25.0, 25.0, 25.0, 1.0);
+    
+    [self.tabBar setBackgroundColor:tabBG];
+    [self.tabBar setBarTintColor:tabBG];
+    [self.tabBar setTintColor:tabGreen];
+    [self.tabBar setTranslucent:NO];
+    
+    [[UITabBarItem appearance] setTitleTextAttributes:@{NSFontAttributeName : [UIFont systemFontOfSize:10.0f],
+                                                        NSForegroundColorAttributeName : tabNormal}
+                                             forState:UIControlStateNormal];
+    [[UITabBarItem appearance] setTitleTextAttributes:@{NSFontAttributeName : [UIFont systemFontOfSize:10.0f],
+                                                        NSForegroundColorAttributeName : tabGreen}
+                                             forState:UIControlStateSelected];
 }
 
 @end

@@ -70,9 +70,9 @@ static TLRootViewController *rootVC = nil;
 {
     if (_conversationVC == nil) {
         _conversationVC = [[TLConversationViewController alloc] init];
-        [_conversationVC.tabBarItem setTitle:@"消息"];
-        [_conversationVC.tabBarItem setImage:[UIImage imageNamed:@"tabbar_mainframe"]];
-        [_conversationVC.tabBarItem setSelectedImage:[UIImage imageNamed:@"tabbar_mainframeHL"]];
+        [_conversationVC.tabBarItem setTitle:@"微信"];
+        [_conversationVC.tabBarItem setImage:[[UIImage imageNamed:@"tab_msg"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]];
+        [_conversationVC.tabBarItem setSelectedImage:[[UIImage imageNamed:@"tab_msgHL"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]];
     }
     return _conversationVC;
 }
@@ -82,8 +82,8 @@ static TLRootViewController *rootVC = nil;
     if (_friendsVC == nil) {
         _friendsVC = [[TLFriendsViewController alloc] init];
         [_friendsVC.tabBarItem setTitle:@"通讯录"];
-        [_friendsVC.tabBarItem setImage:[UIImage imageNamed:@"tabbar_contacts"]];
-        [_friendsVC.tabBarItem setSelectedImage:[UIImage imageNamed:@"tabbar_contactsHL"]];
+        [_friendsVC.tabBarItem setImage:[[UIImage imageNamed:@"tab_contacts"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]];
+        [_friendsVC.tabBarItem setSelectedImage:[[UIImage imageNamed:@"tab_contactsHL"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]];
     }
     return _friendsVC;
 }
@@ -93,8 +93,8 @@ static TLRootViewController *rootVC = nil;
     if (_discoverVC == nil) {
         _discoverVC = [[TLDiscoverViewController alloc] init];
         [_discoverVC.tabBarItem setTitle:@"发现"];
-        [_discoverVC.tabBarItem setImage:[UIImage imageNamed:@"tabbar_discover"]];
-        [_discoverVC.tabBarItem setSelectedImage:[UIImage imageNamed:@"tabbar_discoverHL"]];
+        [_discoverVC.tabBarItem setImage:[[UIImage imageNamed:@"tab_discover"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]];
+        [_discoverVC.tabBarItem setSelectedImage:[[UIImage imageNamed:@"tab_discoverHL"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]];
     }
     return _discoverVC;
 }
@@ -104,8 +104,8 @@ static TLRootViewController *rootVC = nil;
     if (_mineVC == nil) {
         _mineVC = [[TLMineViewController alloc] init];
         [_mineVC.tabBarItem setTitle:@"我"];
-        [_mineVC.tabBarItem setImage:[UIImage imageNamed:@"tabbar_me"]];
-        [_mineVC.tabBarItem setSelectedImage:[UIImage imageNamed:@"tabbar_meHL"]];
+        [_mineVC.tabBarItem setImage:[[UIImage imageNamed:@"tab_me"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]];
+        [_mineVC.tabBarItem setSelectedImage:[[UIImage imageNamed:@"tab_meHL"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]];
     }
     return _mineVC;
 }

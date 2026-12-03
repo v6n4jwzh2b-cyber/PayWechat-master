@@ -9,6 +9,7 @@
 #import "TLConversationViewController.h"
 #import "TLConversationViewController+Delegate.h"
 #import "TLSearchController.h"
+#import "TLFriendHelper.h"
 #import <AFNetworking.h>
 
 #import "TLMessageManager+ConversationRecord.h"
@@ -20,6 +21,8 @@
 @property (nonatomic, strong) TLSearchController *searchController;
 
 @property (nonatomic, strong) TLAddMenuView *addMenuView;
+
+@property (nonatomic, strong) UILabel *navTitleLabel;
 
 @end
 
@@ -41,6 +44,9 @@
 {
     [super viewWillAppear:animated];
     
+    [self p_applyNavigationStyle];
+    [[UIApplication sharedApplication] setStatusBarStyle:UIStatusBarStyleDefault animated:NO];
+    
     //TODO: 临时写法
     [self updateConversationData];
 }
@@ -51,6 +57,7 @@
     if (self.addMenuView.isShow) {
         [self.addMenuView dismiss];
     }
+    [[UIApplication sharedApplication] setStatusBarStyle:UIStatusBarStyleLightContent animated:NO];
 }
 
 #pragma mark - Event Response
@@ -64,40 +71,95 @@
     }
 }
 
+- (void)searchButtonDown:(UIBarButtonItem *)sender
+{
+    [self.searchVC setFriendsData:[TLFriendHelper sharedFriendHelper].friendsData];
+    [self setHidesBottomBarWhenPushed:YES];
+    [self.navigationController pushViewController:self.searchVC animated:YES];
+    [self setHidesBottomBarWhenPushed:NO];
+}
+
 // 网络情况改变
 - (void)networkStatusChange:(NSNotification *)noti
 {
     AFNetworkReachabilityStatus status = [noti.userInfo[@"AFNetworkingReachabilityNotificationStatusItem"] longValue];
+    NSString *title = @"微信";
     switch (status) {
         case AFNetworkReachabilityStatusReachableViaWiFi:
         case AFNetworkReachabilityStatusReachableViaWWAN:
         case AFNetworkReachabilityStatusUnknown:
-            [self.navigationItem setTitle:@"微信"];
             break;
         case AFNetworkReachabilityStatusNotReachable:
-            [self.navigationItem setTitle:@"微信(未连接)"];
+            title = @"微信(未连接)";
             break;
         default:
             break;
     }
+    [self.navigationItem setTitle:title];
+    [self.navTitleLabel setText:title];
 }
 
 #pragma mark - Private Methods -
 - (void)p_initUI
 {
     [self.tableView setBackgroundColor:[UIColor whiteColor]];
-    [self.tableView setTableHeaderView:self.searchController.searchBar];
+    [self.tableView setSeparatorStyle:UITableViewCellSeparatorStyleNone];
+    [self.tableView setTableHeaderView:nil];
     [self.tableView addSubview:self.scrollTopView];
     [self.scrollTopView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.centerX.mas_equalTo(self.tableView);
         make.bottom.mas_equalTo(self.tableView.mas_top).mas_offset(-35);
     }];
     
-    UIBarButtonItem *rightBarButtonItem = [[UIBarButtonItem alloc] initWithImage:[UIImage imageNamed:@"nav_add"] style:UIBarButtonItemStyleDone target:self action:@selector(rightBarButtonDown:)];
-    [self.navigationItem setRightBarButtonItem:rightBarButtonItem];
+    self.navigationItem.titleView = self.navTitleLabel;
+    
+    UIImage *addImage = [[UIImage imageNamed:@"nav_add_msg"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+    UIImage *searchImage = [[UIImage imageNamed:@"nav_search_msg"] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+    UIBarButtonItem *addItem = [[UIBarButtonItem alloc] initWithImage:addImage style:UIBarButtonItemStylePlain target:self action:@selector(rightBarButtonDown:)];
+    UIBarButtonItem *searchItem = [[UIBarButtonItem alloc] initWithImage:searchImage style:UIBarButtonItemStylePlain target:self action:@selector(searchButtonDown:)];
+    UIBarButtonItem *spaceItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFixedSpace target:nil action:nil];
+    [spaceItem setWidth:6.0f];
+    // rightBarButtonItems 从右向左排列：加号在最右，搜索在其左侧
+    [self.navigationItem setRightBarButtonItems:@[addItem, spaceItem, searchItem]];
+}
+
+- (void)p_applyNavigationStyle
+{
+    UINavigationBar *bar = self.navigationController.navigationBar;
+    UIColor *navColor = TLColor(237.0, 237.0, 237.0, 1.0);
+    [bar setBarTintColor:navColor];
+    [bar setTintColor:[UIColor blackColor]];
+    [bar setTranslucent:NO];
+    [bar setBackgroundImage:[self p_imageWithColor:navColor] forBarMetrics:UIBarMetricsDefault];
+    [bar setShadowImage:[UIImage new]];
+    [bar setTitleTextAttributes:@{NSForegroundColorAttributeName : TLColor(20.0, 20.0, 20.0, 1.0),
+                                  NSFontAttributeName : [UIFont systemFontOfSize:17.0f weight:UIFontWeightMedium]}];
+}
+
+- (UIImage *)p_imageWithColor:(UIColor *)color
+{
+    CGRect rect = CGRectMake(0.0f, 0.0f, 1.0f, 1.0f);
+    UIGraphicsBeginImageContextWithOptions(rect.size, NO, 0.0f);
+    [color setFill];
+    UIRectFill(rect);
+    UIImage *image = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+    return image;
 }
 
 #pragma mark - Getter -
+- (UILabel *)navTitleLabel
+{
+    if (_navTitleLabel == nil) {
+        _navTitleLabel = [[UILabel alloc] initWithFrame:CGRectMake(0, 0, 200, 44)];
+        [_navTitleLabel setTextAlignment:NSTextAlignmentCenter];
+        [_navTitleLabel setFont:[UIFont systemFontOfSize:17.0f weight:UIFontWeightMedium]];
+        [_navTitleLabel setTextColor:TLColor(20.0, 20.0, 20.0, 1.0)];
+        [_navTitleLabel setText:@"微信"];
+    }
+    return _navTitleLabel;
+}
+
 - (TLSearchController *) searchController
 {
     if (_searchController == nil) {

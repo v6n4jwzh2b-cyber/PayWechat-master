@@ -64,5 +64,10 @@
  */
 @property (nonatomic, assign) NSInteger unreadCount;
 
+/**
+ *  标题右侧是否显示聊天小程序图标（复刻消息列表）
+ */
+@property (nonatomic, assign) BOOL showMiniAppIcon;
+
 
 @end

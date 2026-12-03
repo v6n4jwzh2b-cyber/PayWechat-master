@@ -33,7 +33,7 @@
 }
 
 + (UIColor *)colorGrayLine {
-    return [UIColor colorWithWhite:0.5 alpha:0.3];
+    return TLColor(233.0, 233.0, 233.0, 1.0);
 }
 
 + (UIColor *)colorGrayForChatBar {
