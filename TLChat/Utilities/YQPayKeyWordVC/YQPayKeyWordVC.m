@@ -65,11 +65,11 @@
         UIColor *mc = [UIColor colorWithWhite:0.1 alpha:1];
         NSMutableAttributedString *as = [[NSMutableAttributedString alloc] init];
         [as appendAttributedString:[[NSAttributedString alloc] initWithString:@"¥"
-                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:22 weight:UIFontWeightLight],
+                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:26 weight:UIFontWeightBold],
                                                                              NSForegroundColorAttributeName:mc,
-                                                                             NSKernAttributeName:@(4)}]];
+                                                                             NSKernAttributeName:@(3)}]];
         [as appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%.2f", self.money]
-                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:32 weight:UIFontWeightBold],
+                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:36 weight:UIFontWeightBold],
                                                                              NSForegroundColorAttributeName:mc}]];
         moneyLabel.attributedText = as;
     }
