@@ -312,10 +312,10 @@ static UIImage *YQFilledBackspaceImage(void) {
     [zero addTarget:self action:@selector(p_keyPressed:) forControlEvents:UIControlEventTouchUpInside];
     [keys addSubview:zero];
     [zero mas_makeConstraints:^(MASConstraintMaker *make) {
-        make.left.mas_equalTo(140);
-        make.top.mas_equalTo(168);
-        make.width.mas_equalTo(110);
-        make.height.mas_equalTo(49);
+        make.left.mas_equalTo(130);
+        make.top.mas_equalTo(154);
+        make.width.mas_equalTo(130);
+        make.height.mas_equalTo(55);
     }];
 
     UIButton *del = [UIButton buttonWithType:UIButtonTypeCustom];
