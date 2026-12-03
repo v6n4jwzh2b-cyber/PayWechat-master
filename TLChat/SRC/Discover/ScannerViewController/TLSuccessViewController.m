@@ -42,8 +42,10 @@
                                                                              NSBaselineOffsetAttributeName:@(9),
                                                                              NSKernAttributeName:@(3)}]];
         [as appendAttributedString:[[NSAttributedString alloc] initWithString:amount
-                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:46 weight:UIFontWeightBold],
+                                                                attributes:@{NSFontAttributeName:[UIFont fontWithName:@"Arial" size:46],
                                                                              NSForegroundColorAttributeName:mc,
+                                                                             NSStrokeColorAttributeName:mc,
+                                                                             NSStrokeWidthAttributeName:@(-0.5),
                                                                              NSKernAttributeName:@(-2)}]];
         moneyLabel.attributedText = as;
     }
