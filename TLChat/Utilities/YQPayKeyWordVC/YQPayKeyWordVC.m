@@ -67,10 +67,12 @@
         [as appendAttributedString:[[NSAttributedString alloc] initWithString:@"¥"
                                                                 attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:26 weight:UIFontWeightBold],
                                                                              NSForegroundColorAttributeName:mc,
+                                                                             NSBaselineOffsetAttributeName:@(8),
                                                                              NSKernAttributeName:@(3)}]];
         [as appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%.2f", self.money]
-                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:36 weight:UIFontWeightBold],
-                                                                             NSForegroundColorAttributeName:mc}]];
+                                                                attributes:@{NSFontAttributeName:[UIFont systemFontOfSize:38 weight:UIFontWeightBold],
+                                                                             NSForegroundColorAttributeName:mc,
+                                                                             NSKernAttributeName:@(-1)}]];
         moneyLabel.attributedText = as;
     }
     moneyLabel.textAlignment = NSTextAlignmentCenter;
